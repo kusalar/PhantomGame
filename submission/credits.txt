@@ -1,0 +1,12 @@
+PHANTOM PROTOCOL — Credits & Asset Licenses
+===========================================
+Project: PHANTOM PROTOCOL (Starfield Labs Ultimate AI Game Hackathon)
+Engine: Godot Engine 4.8 Stable (MIT License)
+Physics: Jolt Physics (MIT License)
+
+3D Character Models, Environments, Shaders & GDScript:
+- Original procedural assets & code authored for PHANTOM PROTOCOL.
+
+Audio Assets (assets/sounds/*.wav):
+- 14 original synthesized WAV sound effects & ambient loops (CC0 / Self-Authored).
+  No copyrighted music or third-party unlicensed assets used.
