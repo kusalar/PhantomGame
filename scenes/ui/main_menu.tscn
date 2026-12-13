@@ -213,6 +213,17 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
 text = "CUSTOMIZE PHANTOM"
 alignment = 0
 
+[node name="SkillTreeButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "SKILL TREE"
+alignment = 0
+
 [node name="SettingsButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -439,6 +450,7 @@ text = "STATUS: STANDBY // COMPATIBILITY RENDERER ACTIVE (INTEL UHD OPTIMIZED)"
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ContinueButton" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/MissionSelectButton" to="." method="_on_mission_select_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/CustomizeButton" to="." method="_on_customize_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/SkillTreeButton" to="." method="_on_skill_tree_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ControlsButton" to="." method="_on_controls_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/CreditsButton" to="." method="_on_credits_pressed"]

@@ -65,6 +65,9 @@ func _ready() -> void:
 	_apply_crouch_state(false)
 	_setup_animations()
 	AppearanceScript.apply_to_player(self, GameState.phantom_appearance)
+	var extra := GameState.progression.get_extra_gadget_charges()
+	distraction_count += extra
+	emp_charges += extra
 	GameState.set_equipment_counts(distraction_count, emp_charges)
 	capture_mouse()
 
@@ -134,7 +137,7 @@ func _physics_process(delta: float) -> void:
 
 	var target_speed := walk_speed
 	if is_crouching:
-		target_speed = crouch_speed
+		target_speed = crouch_speed + GameState.progression.get_crouch_speed_bonus()
 	elif is_sprinting and input_vec.length() > 0.1:
 		target_speed = sprint_speed
 
@@ -214,17 +217,18 @@ func _process_noise_events(delta: float) -> void:
 	_was_on_floor = on_floor
 
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var noise_mult := GameState.progression.get_noise_multiplier()
 	if on_floor and horiz_speed > 0.6:
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			if is_crouching:
-				GameState.emit_noise(global_position, 3.0, 0.25, self)
+				GameState.emit_noise(global_position, 3.0 * noise_mult, 0.25, self)
 				_footstep_timer = 0.62
 			elif is_sprinting:
-				GameState.emit_noise(global_position, 12.5, 1.0, self)
+				GameState.emit_noise(global_position, 12.5 * noise_mult, 1.0, self)
 				_footstep_timer = 0.28
 			else:
-				GameState.emit_noise(global_position, 6.5, 0.55, self)
+				GameState.emit_noise(global_position, 6.5 * noise_mult, 0.55, self)
 				_footstep_timer = 0.45
 	else:
 		_footstep_timer = 0.1
@@ -249,7 +253,8 @@ func take_damage(amount: float) -> void:
 	if is_dead or _invuln_timer > 0.0:
 		return
 	_invuln_timer = 0.6
-	GameState.set_health(GameState.player_health - amount)
+	var final_dmg := amount * (1.0 - GameState.progression.get_damage_reduction())
+	GameState.set_health(GameState.player_health - final_dmg)
 	if visual_root != null:
 		var tw := create_tween()
 		tw.tween_property(visual_root, "rotation_degrees:z", -10.0, 0.08)
@@ -329,10 +334,11 @@ func use_emp_pulse() -> bool:
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.32)
 	tw.chain().tween_callback(ring.queue_free)
 
+	var stun_dur := 4.0 + GameState.progression.get_emp_duration_bonus()
 	for g in get_tree().get_nodes_in_group("enemies"):
 		if is_instance_valid(g) and g is Node3D and (g as Node3D).global_position.distance_to(global_position) <= 6.5:
 			if g.has_method("stun"):
-				g.stun(4.0)
+				g.stun(stun_dur)
 
 	for cam in get_tree().get_nodes_in_group("security_cameras"):
 		if is_instance_valid(cam) and cam is Node3D and (cam as Node3D).global_position.distance_to(global_position) <= 8.0:

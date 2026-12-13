@@ -64,7 +64,8 @@ func evaluate_vision(delta: float) -> void:
 		if _player_ref.has_method("get_visibility_multiplier"):
 			vis_mult = _player_ref.get_visibility_multiplier()
 
-		suspicion_level = clampf(suspicion_level + base_suspicion_rate * dist_factor * vis_mult * delta, 0.0, 1.0)
+		var det_mult := GameState.progression.get_detection_rate_multiplier()
+		suspicion_level = clampf(suspicion_level + base_suspicion_rate * dist_factor * vis_mult * det_mult * delta, 0.0, 1.0)
 		last_seen_player_pos = _player_ref.global_position
 		emit_signal("player_spotted", last_seen_player_pos, suspicion_level)
 	else:

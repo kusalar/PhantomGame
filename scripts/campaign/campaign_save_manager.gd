@@ -20,6 +20,7 @@ static func save_campaign(campaign_dict: Dictionary, path: String = CAMPAIGN_SAV
 	cfg.set_value("story", "data", campaign_dict.get("story", {}))
 	cfg.set_value("missions", "data", campaign_dict.get("missions", {}))
 	cfg.set_value("appearance", "data", campaign_dict.get("appearance", {}))
+	cfg.set_value("progression", "data", campaign_dict.get("progression", {}))
 	return cfg.save(path)
 
 
@@ -41,6 +42,7 @@ static func load_campaign(path: String = CAMPAIGN_SAVE_PATH, legacy_path: String
 			"story": cfg.get_value("story", "data", {}),
 			"missions": cfg.get_value("missions", "data", {}),
 			"appearance": cfg.get_value("appearance", "data", {}),
+			"progression": cfg.get_value("progression", "data", {}),
 		}
 		return result
 

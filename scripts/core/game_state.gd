@@ -3,6 +3,7 @@ extends Node
 
 const CampaignMgrScript = preload("res://scripts/campaign/campaign_manager.gd")
 const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
+const ProgressionScript = preload("res://scripts/player/phantom_progression.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -56,6 +57,7 @@ var _camera_detections: Dictionary = {}
 # Campaign progression manager
 var campaign: CampaignMgrScript = CampaignMgrScript.new()
 var phantom_appearance: Dictionary = AppearanceScript.get_default_config()
+var progression: ProgressionScript = ProgressionScript.new()
 
 # User settings (Intel UHD friendly defaults)
 enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }
@@ -137,6 +139,10 @@ func complete_mission() -> void:
 		return
 	mission_complete = true
 	mission_rank = get_mission_classification()
+	var intel_cnt := 0
+	if campaign.story_flags.has_flag("m2_aegis_log"): intel_cnt += 1
+	if campaign.story_flags.has_flag("m3_truth_discovered"): intel_cnt += 1
+	progression.award_mission_xp(current_mission_id, mission_rank, alarm_triggered, intel_cnt)
 	campaign.complete_mission(current_mission_id, mission_rank, mission_elapsed_time)
 	save_progress()
 	emit_signal("mission_completed", current_mission_name)

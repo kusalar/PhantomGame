@@ -82,6 +82,11 @@ func load_campaign() -> bool:
 		var gs := tree.root.get_node_or_null("GameState") if tree != null else null
 		if gs != null and "phantom_appearance" in gs:
 			gs.phantom_appearance = (loaded["appearance"] as Dictionary).duplicate(true)
+	if loaded.get("progression") is Dictionary and not (loaded["progression"] as Dictionary).is_empty():
+		var tree2 := Engine.get_main_loop() as SceneTree
+		var gs2 := tree2.root.get_node_or_null("GameState") if tree2 != null else null
+		if gs2 != null and "progression" in gs2:
+			gs2.progression.from_dict(loaded["progression"])
 
 	var m_dict: Variant = loaded.get("missions", {})
 	if m_dict is Dictionary:
@@ -100,11 +105,14 @@ func save_campaign() -> int:
 			m_out[mid] = missions[mid].to_dict()
 
 	var app_data := {}
+	var prog_data := {}
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null:
 		var gs := tree.root.get_node_or_null("GameState")
 		if gs != null and "phantom_appearance" in gs:
 			app_data = gs.phantom_appearance
+		if gs != null and "progression" in gs:
+			prog_data = gs.progression.to_dict()
 
 	var payload := {
 		"current_mission_id": current_mission_id,
@@ -113,6 +121,7 @@ func save_campaign() -> int:
 		"story": story_flags.to_dict(),
 		"missions": m_out,
 		"appearance": app_data,
+		"progression": prog_data,
 	}
 	return SaveMgrScript.save_campaign(payload, save_path)
 
