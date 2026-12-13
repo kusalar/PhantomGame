@@ -9,6 +9,8 @@ extends Control
 @onready var new_game_button: Button = %NewGameButton
 @onready var settings_panel: PanelContainer = %SettingsPanel
 @onready var mission_select_panel: PanelContainer = %MissionSelectPanel
+@onready var controls_panel: PanelContainer = %ControlsPanel
+@onready var credits_panel: PanelContainer = %CreditsPanel
 @onready var mission_list_box: VBoxContainer = %MissionListBox
 @onready var sensitivity_slider: HSlider = %SensitivitySlider
 @onready var sensitivity_value_label: Label = %SensitivityValueLabel
@@ -30,6 +32,8 @@ func _ready() -> void:
 	continue_button.disabled = not GameState.campaign.has_saved_campaign()
 	settings_panel.visible = false
 	mission_select_panel.visible = false
+	controls_panel.visible = false
+	credits_panel.visible = false
 
 	sensitivity_slider.value = GameState.mouse_sensitivity * 1000.0
 	volume_slider.value = GameState.master_volume * 100.0
@@ -67,9 +71,33 @@ func _on_continue_pressed() -> void:
 
 func _on_mission_select_pressed() -> void:
 	settings_panel.visible = false
+	controls_panel.visible = false
+	credits_panel.visible = false
 	mission_select_panel.visible = not mission_select_panel.visible
 	if mission_select_panel.visible:
 		_populate_mission_select()
+
+
+func _on_controls_pressed() -> void:
+	settings_panel.visible = false
+	mission_select_panel.visible = false
+	credits_panel.visible = false
+	controls_panel.visible = not controls_panel.visible
+
+
+func _on_credits_pressed() -> void:
+	settings_panel.visible = false
+	mission_select_panel.visible = false
+	controls_panel.visible = false
+	credits_panel.visible = not credits_panel.visible
+
+
+func _on_close_controls_pressed() -> void:
+	controls_panel.visible = false
+
+
+func _on_close_credits_pressed() -> void:
+	credits_panel.visible = false
 
 
 func _populate_mission_select() -> void:

@@ -19,6 +19,18 @@ func _ready() -> void:
 		GameState.hacking_status_changed.connect(_on_hacking_changed)
 	if GameState.has_signal("mission_completed"):
 		GameState.mission_completed.connect(_on_mission_completed)
+	play_music("res://assets/sounds/stealth_ambience.wav")
+
+
+func play_music(resource_path: String) -> void:
+	if resource_path.is_empty() or not ResourceLoader.exists(resource_path):
+		return
+	var stream := load(resource_path) as AudioStream
+	if stream == null:
+		return
+	_music_player.stream = stream
+	_music_player.volume_db = linear_to_db(maxf(GameState.music_volume * GameState.master_volume * 0.45, 0.001))
+	_music_player.play()
 
 
 func _on_alarm_changed(active: bool, _reason: String) -> void:

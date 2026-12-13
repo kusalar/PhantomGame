@@ -214,6 +214,28 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
 text = "SETTINGS"
 alignment = 0
 
+[node name="ControlsButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "CONTROLS"
+alignment = 0
+
+[node name="CreditsButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "CREDITS"
+alignment = 0
+
 [node name="ExitButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -330,6 +352,67 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "CLOSE"
 
+[node name="ControlsPanel" type="PanelContainer" parent="MarginContainer/Layout/BodyRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow/ControlsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MarginContainer/Layout/BodyRow/ControlsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "OPERATIVE CONTROLS"
+
+[node name="Body" type="Label" parent="MarginContainer/Layout/BodyRow/ControlsPanel/VBox"]
+layout_mode = 2
+text = "WASD — Move   |   Mouse — Camera
+Shift — Sprint   |   Ctrl / C — Crouch
+Space — Jump   |   E — Hack / Takedown / Talk
+Q — Throw Decoy   |   F — EMP Pulse
+Esc — Pause   |   Tab — Skip Dialogue"
+
+[node name="CloseControlsBtn" type="Button" parent="MarginContainer/Layout/BodyRow/ControlsPanel/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "CLOSE"
+
+[node name="CreditsPanel" type="PanelContainer" parent="MarginContainer/Layout/BodyRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow/CreditsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="MarginContainer/Layout/BodyRow/CreditsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "CREDITS & LICENSES"
+
+[node name="Body" type="Label" parent="MarginContainer/Layout/BodyRow/CreditsPanel/VBox"]
+layout_mode = 2
+text = "PHANTOM PROTOCOL — Starfield Labs AI Game Hackathon
+Engine: Godot 4.8 (GL Compatibility)
+3D Models, Shaders & Code: Original Procedural Assets
+Audio SFX & Ambience: Original CC0 Synthesized WAVs"
+
+[node name="CloseCreditsBtn" type="Button" parent="MarginContainer/Layout/BodyRow/CreditsPanel/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "CLOSE"
+
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/Layout"]
 layout_mode = 2
 
@@ -345,8 +428,12 @@ text = "STATUS: STANDBY // COMPATIBILITY RENDERER ACTIVE (INTEL UHD OPTIMIZED)"
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ContinueButton" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/MissionSelectButton" to="." method="_on_mission_select_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ControlsButton" to="." method="_on_controls_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/CreditsButton" to="." method="_on_credits_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ExitButton" to="." method="_on_exit_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MissionSelectPanel/VBox/CloseMissionSelectBtn" to="." method="_on_close_mission_select_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/ControlsPanel/VBox/CloseControlsBtn" to="." method="_on_close_controls_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/CreditsPanel/VBox/CloseCreditsBtn" to="." method="_on_close_credits_pressed"]
 [connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow/SensitivitySlider" to="." method="_on_sensitivity_changed"]
 [connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow/VolumeSlider" to="." method="_on_volume_changed"]
 [connection signal="toggled" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/FullscreenCheck" to="." method="_on_fullscreen_toggled"]
