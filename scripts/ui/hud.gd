@@ -95,7 +95,7 @@ func _on_interaction_prompt_changed(prompt_text: String, is_visible: bool) -> vo
 
 func _on_mission_completed(_mission_name: String) -> void:
 	var rank := GameState.mission_rank
-	result_rank_label.text = "CLASSIFICATION: %s" % rank
+	result_rank_label.text = "RANK %s — %s (%d PTS)" % [GameState.last_mission_letter_rank, rank, GameState.last_mission_score]
 	match rank:
 		"GHOST":
 			result_rank_label.modulate = Color(0.0, 0.94, 1.0, 1.0)

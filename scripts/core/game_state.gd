@@ -6,6 +6,8 @@ const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
 const ProgressionScript = preload("res://scripts/player/phantom_progression.gd")
 const LoadoutScript = preload("res://scripts/player/gadget_loadout.gd")
 const ObjMgrScript = preload("res://scripts/missions/objective_manager.gd")
+const RatingScript = preload("res://scripts/missions/mission_rating.gd")
+const ChallengeScript = preload("res://scripts/missions/challenge_mode.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -62,6 +64,11 @@ var phantom_appearance: Dictionary = AppearanceScript.get_default_config()
 var progression: ProgressionScript = ProgressionScript.new()
 var gadget_loadout: LoadoutScript = LoadoutScript.new()
 var objectives: ObjMgrScript = ObjMgrScript.new()
+var mission_records: Dictionary = {}
+var active_challenge: String = "NONE"
+var last_mission_score: int = 0
+var last_mission_letter_rank: String = "B"
+var last_challenge_completed: bool = false
 
 # User settings (Intel UHD friendly defaults)
 enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }
@@ -139,6 +146,38 @@ func set_interaction_prompt(text: String, is_visible: bool) -> void:
 	emit_signal("interaction_prompt_changed", text, is_visible)
 
 
+func _record_mission_rating(intel_cnt: int) -> void:
+	var stats := {
+		"confirmed_detections": exposure_count,
+		"alarms_triggered": 1 if alarm_triggered else 0,
+		"deaths": 0,
+		"damage_received": max_health - player_health,
+		"takedowns": guards_incapacitated,
+		"optional_completed": 0,
+		"intel_collected": intel_cnt,
+		"elapsed_time": mission_elapsed_time,
+	}
+	last_mission_score = RatingScript.calculate_score(stats)
+	last_mission_letter_rank = RatingScript.get_rank(last_mission_score)
+	last_challenge_completed = (active_challenge != "NONE") and ChallengeScript.evaluate(active_challenge, stats)
+
+	var rec: Dictionary = mission_records.get(current_mission_id, {
+		"best_score": 0, "best_rank": "D", "best_time": 9999.0, "challenges": []
+	})
+	if last_mission_score > int(rec.get("best_score", 0)):
+		rec["best_score"] = last_mission_score
+	if RatingScript.rank_value(last_mission_letter_rank) > RatingScript.rank_value(str(rec.get("best_rank", "D"))):
+		rec["best_rank"] = last_mission_letter_rank
+	if mission_elapsed_time > 0.0 and mission_elapsed_time < float(rec.get("best_time", 9999.0)):
+		rec["best_time"] = mission_elapsed_time
+	if last_challenge_completed:
+		var ch: Array = rec.get("challenges", [])
+		if not ch.has(active_challenge):
+			ch.append(active_challenge)
+		rec["challenges"] = ch
+	mission_records[current_mission_id] = rec
+
+
 func complete_mission() -> void:
 	if mission_complete:
 		return
@@ -148,6 +187,7 @@ func complete_mission() -> void:
 	if campaign.story_flags.has_flag("m2_aegis_log"): intel_cnt += 1
 	if campaign.story_flags.has_flag("m3_truth_discovered"): intel_cnt += 1
 	progression.award_mission_xp(current_mission_id, mission_rank, alarm_triggered, intel_cnt)
+	_record_mission_rating(intel_cnt)
 	campaign.complete_mission(current_mission_id, mission_rank, mission_elapsed_time)
 	save_progress()
 	emit_signal("mission_completed", current_mission_name)

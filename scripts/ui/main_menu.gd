@@ -90,6 +90,10 @@ func _on_loadout_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/gadget_loadout_menu.tscn")
 
 
+func _on_records_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/mission_records_menu.tscn")
+
+
 func _on_controls_pressed() -> void:
 	settings_panel.visible = false
 	mission_select_panel.visible = false

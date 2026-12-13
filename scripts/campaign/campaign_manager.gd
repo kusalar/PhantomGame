@@ -92,6 +92,11 @@ func load_campaign() -> bool:
 		var gs3 := tree3.root.get_node_or_null("GameState") if tree3 != null else null
 		if gs3 != null and "gadget_loadout" in gs3:
 			gs3.gadget_loadout.from_dict(loaded["loadout"])
+	if loaded.get("records") is Dictionary and not (loaded["records"] as Dictionary).is_empty():
+		var tree4 := Engine.get_main_loop() as SceneTree
+		var gs4 := tree4.root.get_node_or_null("GameState") if tree4 != null else null
+		if gs4 != null and "mission_records" in gs4:
+			gs4.mission_records = (loaded["records"] as Dictionary).duplicate(true)
 
 	var m_dict: Variant = loaded.get("missions", {})
 	if m_dict is Dictionary:
@@ -112,6 +117,7 @@ func save_campaign() -> int:
 	var app_data := {}
 	var prog_data := {}
 	var loadout_data := {}
+	var records_data := {}
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null:
 		var gs := tree.root.get_node_or_null("GameState")
@@ -121,6 +127,8 @@ func save_campaign() -> int:
 			prog_data = gs.progression.to_dict()
 		if gs != null and "gadget_loadout" in gs:
 			loadout_data = gs.gadget_loadout.to_dict()
+		if gs != null and "mission_records" in gs:
+			records_data = gs.mission_records.duplicate(true)
 
 	var payload := {
 		"current_mission_id": current_mission_id,
@@ -131,6 +139,7 @@ func save_campaign() -> int:
 		"appearance": app_data,
 		"progression": prog_data,
 		"loadout": loadout_data,
+		"records": records_data,
 	}
 	return SaveMgrScript.save_campaign(payload, save_path)
 
