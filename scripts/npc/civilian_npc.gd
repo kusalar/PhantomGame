@@ -18,6 +18,12 @@ var _spoken_to: bool = false
 
 func _ready() -> void:
 	add_to_group("civilians")
+	var torso := get_node_or_null("VisualRoot/Torso") as MeshInstance3D
+	if torso != null:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.82, 0.86, 0.9, 1.0) if npc_name.contains("RESEARCHER") else Color(0.2, 0.26, 0.35, 1.0)
+		mat.roughness = 0.7
+		torso.material_override = mat
 	if GameState.has_signal("alarm_changed"):
 		GameState.alarm_changed.connect(_on_alarm_changed)
 	if GameState.has_signal("noise_emitted"):

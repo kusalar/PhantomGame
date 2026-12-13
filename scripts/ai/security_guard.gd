@@ -382,22 +382,36 @@ func stun(duration: float = 4.0) -> void:
 
 func _apply_role_and_difficulty() -> void:
 	var mods := GameState.get_difficulty_modifiers()
+	var chest := get_node_or_null("VisualRoot/Hips/Torso/ChestArmor") as MeshInstance3D
+	var armor_mat := StandardMaterial3D.new()
+	armor_mat.metallic = 0.7
+	armor_mat.roughness = 0.35
+
 	match guard_role:
 		GuardRole.HEAVY:
 			patrol_speed = 1.75
 			chase_speed = 4.4
 			visual_root.scale = Vector3(1.16, 1.06, 1.16)
+			armor_mat.albedo_color = Color(0.14, 0.15, 0.18, 1.0)
 		GuardRole.INVESTIGATION:
 			investigate_speed = 3.6
 			perception.detection_distance = 15.0
 			visual_root.scale = Vector3(0.96, 1.02, 0.96)
+			armor_mat.albedo_color = Color(0.24, 0.2, 0.16, 1.0)
 		GuardRole.CAMERA_OPERATOR:
 			perception.fov_angle_deg = 110.0
+			armor_mat.albedo_color = Color(0.14, 0.24, 0.3, 1.0)
 		GuardRole.ELITE:
 			chase_speed = 5.8
 			perception.detection_distance = 15.5
 			alert_duration = 0.32
 			visual_root.scale = Vector3(1.04, 1.05, 1.04)
+			armor_mat.albedo_color = Color(0.08, 0.08, 0.12, 1.0)
+		_:
+			armor_mat.albedo_color = Color(0.22, 0.24, 0.29, 1.0)
+
+	if chest != null:
+		chest.material_override = armor_mat
 
 	perception.detection_distance *= float(mods["perception_mult"])
 	perception.base_suspicion_rate *= float(mods["perception_mult"])

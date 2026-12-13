@@ -39,6 +39,7 @@ var _footstep_timer: float = 0.0
 var _controls_enabled: bool = true
 var _anim_time: float = 0.0
 var _invuln_timer: float = 0.0
+var _anim_player: AnimationPlayer = null
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var hips_node: Node3D = $VisualRoot/Hips
@@ -61,6 +62,7 @@ func _ready() -> void:
 	camera_pivot.top_level = true
 	camera_pivot.global_position = global_position + Vector3(0.0, stand_pivot_height, 0.0)
 	_apply_crouch_state(false)
+	_setup_animations()
 	GameState.set_equipment_counts(distraction_count, emp_charges)
 	capture_mouse()
 
@@ -348,6 +350,35 @@ func play_takedown_pose(target_pos: Vector3, duration: float) -> void:
 		tw.parallel().tween_property(left_arm, "rotation_degrees:x", -60.0, duration * 0.4)
 		tw.tween_property(right_arm, "rotation_degrees:x", 0.0, duration * 0.6)
 		tw.parallel().tween_property(left_arm, "rotation_degrees:x", 0.0, duration * 0.6)
+
+
+func _setup_animations() -> void:
+	_anim_player = AnimationPlayer.new()
+	_anim_player.name = "AnimationPlayer"
+	add_child(_anim_player)
+	var lib := AnimationLibrary.new()
+
+	var idle := Animation.new()
+	idle.length = 1.6
+	idle.loop_mode = Animation.LOOP_LINEAR
+	var t_hips := idle.add_track(Animation.TYPE_VALUE)
+	idle.track_set_path(t_hips, "VisualRoot/Hips:position:y")
+	idle.track_insert_key(t_hips, 0.0, 0.88)
+	idle.track_insert_key(t_hips, 0.8, 0.895)
+	idle.track_insert_key(t_hips, 1.6, 0.88)
+	lib.add_animation("idle", idle)
+
+	var jump_anim := Animation.new()
+	jump_anim.length = 0.4
+	var tj := jump_anim.add_track(Animation.TYPE_VALUE)
+	jump_anim.track_set_path(tj, "VisualRoot/Hips:position:y")
+	jump_anim.track_insert_key(tj, 0.0, 0.88)
+	jump_anim.track_insert_key(tj, 0.2, 0.94)
+	jump_anim.track_insert_key(tj, 0.4, 0.88)
+	lib.add_animation("jump", jump_anim)
+
+	_anim_player.add_animation_library("", lib)
+	_anim_player.play("idle", 0.15)
 
 
 func _animate_character(delta: float) -> void:
