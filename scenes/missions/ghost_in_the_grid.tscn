@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/security/security_manager.gd" id="10_secmgr"]
 [ext_resource type="Script" path="res://scripts/stealth/takedown_manager.gd" id="11_tdmgr"]
 [ext_resource type="Script" path="res://scripts/hacking/hacking_manager.gd" id="12_hackmgr"]
+[ext_resource type="Script" path="res://scripts/ai/squad_coordinator.gd" id="13_squad"]
+[ext_resource type="Script" path="res://scripts/checkpoint/checkpoint_manager.gd" id="14_cp"]
+[ext_resource type="Script" path="res://scripts/audio/audio_manager.gd" id="15_audio"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
 sky_top_color = Color(0.02, 0.03, 0.07, 1)
@@ -369,6 +372,15 @@ script = ExtResource("11_tdmgr")
 
 [node name="HackingManager" type="CanvasLayer" parent="Systems"]
 script = ExtResource("12_hackmgr")
+
+[node name="SquadCoordinator" type="Node" parent="Systems"]
+script = ExtResource("13_squad")
+
+[node name="CheckpointManager" type="Node" parent="Systems"]
+script = ExtResource("14_cp")
+
+[node name="AudioManager" type="Node" parent="Systems"]
+script = ExtResource("15_audio")
 
 [node name="ObjectiveZone" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)

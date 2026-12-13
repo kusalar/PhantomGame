@@ -8,6 +8,11 @@ const PerceptionScript = preload("res://scripts/ai/enemy_perception.gd")
 const MemoryScript = preload("res://scripts/ai/enemy_memory.gd")
 const PatrolScript = preload("res://scripts/ai/patrol_manager.gd")
 
+enum GuardRole { PATROL, HEAVY, INVESTIGATION, CAMERA_OPERATOR, ELITE }
+
+@export_group("Role & Difficulty")
+@export var guard_role: GuardRole = GuardRole.PATROL
+
 @export_group("Movement")
 @export var patrol_speed: float = 2.1
 @export var investigate_speed: float = 3.0
@@ -35,6 +40,8 @@ var _last_progress_pos: Vector3 = Vector3.ZERO
 var _anim_time: float = 0.0
 var _body_check_timer: float = 0.0
 var _discovered_bodies: Dictionary = {}
+var _attack_cooldown: float = 0.0
+var _stun_timer: float = 0.0
 
 @onready var state_machine: StateMachineScript = $EnemyStateMachine
 @onready var perception: PerceptionScript = $EnemyPerception
@@ -63,6 +70,7 @@ func _ready() -> void:
 	state_machine.state_changed.connect(_on_state_changed)
 
 	_last_progress_pos = global_position
+	_apply_role_and_difficulty()
 	_apply_state_visuals(state_machine.get_state_name())
 
 
@@ -74,6 +82,14 @@ func _physics_process(delta: float) -> void:
 	if state_machine.current_state == StateMachineScript.State.INCAPACITATED:
 		velocity = Vector3.ZERO
 		return
+
+	if _stun_timer > 0.0:
+		_stun_timer -= delta
+		velocity = Vector3.ZERO
+		return
+
+	if _attack_cooldown > 0.0:
+		_attack_cooldown -= delta
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -186,6 +202,9 @@ func _state_search(delta: float) -> void:
 func _state_alert(delta: float) -> void:
 	_stop_horizontal(delta)
 	_turn_toward(memory.last_known_player_pos, delta * 1.6)
+	var squad := get_tree().get_first_node_in_group("squad_coordinator")
+	if squad != null and squad.has_method("broadcast_sighting"):
+		squad.broadcast_sighting(self, memory.last_known_player_pos)
 	if state_machine.time_in_state >= alert_duration:
 		_lose_sight_timer = 0.0
 		state_machine.transition_to(StateMachineScript.State.CHASE)
@@ -195,7 +214,19 @@ func _state_chase(delta: float) -> void:
 	if perception.can_see_player:
 		_lose_sight_timer = 0.0
 		_investigate_target = memory.last_known_player_pos
-		_move_toward_point(memory.last_known_player_pos, chase_speed, delta)
+		var move_target := memory.last_known_player_pos
+		var squad := get_tree().get_first_node_in_group("squad_coordinator")
+		if squad != null and squad.has_method("get_flank_target"):
+			move_target = squad.get_flank_target(self, memory.last_known_player_pos)
+		_move_toward_point(move_target, chase_speed, delta)
+
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		if player != null and global_position.distance_to(player.global_position) <= 1.85 and _attack_cooldown <= 0.0:
+			_attack_cooldown = 1.4
+			if player.has_method("take_damage"):
+				var mods := GameState.get_difficulty_modifiers()
+				var base_dmg := 24.0 if guard_role == GuardRole.HEAVY else 16.0
+				player.take_damage(base_dmg * float(mods["damage_mult"]))
 	else:
 		# Move only to last known position; never track through walls
 		_lose_sight_timer += delta
@@ -316,11 +347,60 @@ func _animate_limbs(delta: float) -> void:
 
 
 func _begin_search(origin: Vector3) -> void:
-	_search_points = memory.get_search_points(origin, 3.2)
+	var assigned_origin := origin
+	var squad := get_tree().get_first_node_in_group("squad_coordinator")
+	if squad != null and squad.has_method("request_search_slot"):
+		assigned_origin = squad.request_search_slot(self, origin, 3.2)
+	_search_points = memory.get_search_points(assigned_origin, 3.2)
 	_search_index = 0
 	_search_dwell_timer = 0.0
 	_stuck_timer = 0.0
 	state_machine.transition_to(StateMachineScript.State.SEARCH)
+
+
+func is_chasing() -> bool:
+	return state_machine.current_state == StateMachineScript.State.CHASE
+
+
+func receive_squad_sighting(last_known_pos: Vector3) -> void:
+	if state_machine.current_state in [StateMachineScript.State.INCAPACITATED, StateMachineScript.State.ALERT, StateMachineScript.State.CHASE]:
+		return
+	memory.record_noise(last_known_pos)
+	_investigate_target = last_known_pos
+	perception.suspicion_level = maxf(perception.suspicion_level, 0.58)
+	state_machine.transition_to(StateMachineScript.State.INVESTIGATE)
+
+
+func stun(duration: float = 4.0) -> void:
+	if state_machine.current_state == StateMachineScript.State.INCAPACITATED:
+		return
+	_stun_timer = maxf(_stun_timer, duration)
+	perception.suspicion_level = minf(perception.suspicion_level, 0.25)
+	if state_machine.current_state in [StateMachineScript.State.ALERT, StateMachineScript.State.CHASE]:
+		state_machine.transition_to(StateMachineScript.State.SEARCH)
+
+
+func _apply_role_and_difficulty() -> void:
+	var mods := GameState.get_difficulty_modifiers()
+	match guard_role:
+		GuardRole.HEAVY:
+			patrol_speed = 1.75
+			chase_speed = 4.4
+			visual_root.scale = Vector3(1.12, 1.05, 1.12)
+		GuardRole.INVESTIGATION:
+			investigate_speed = 3.6
+			perception.detection_distance = 15.0
+		GuardRole.CAMERA_OPERATOR:
+			perception.fov_angle_deg = 110.0
+		GuardRole.ELITE:
+			chase_speed = 5.8
+			perception.detection_distance = 15.5
+			alert_duration = 0.32
+
+	perception.detection_distance *= float(mods["perception_mult"])
+	perception.base_suspicion_rate *= float(mods["perception_mult"])
+	alert_duration *= float(mods["reaction_mult"])
+	search_point_dwell *= float(mods["search_mult"])
 
 
 func _pick_investigate_target() -> void:

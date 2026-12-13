@@ -31,7 +31,7 @@ func _ready() -> void:
 	interaction_panel.visible = false
 
 	# Initialize values from GameState
-	mission_label.text = "MISSION // %s" % GameState.current_mission_name
+	mission_label.text = "MISSION // %s [%s]" % [GameState.current_mission_name, GameState.get_difficulty_name()]
 	objective_label.text = GameState.current_objective
 	_on_stealth_changed(GameState.stealth_status, GameState.detection_level)
 	_on_health_changed(GameState.player_health, GameState.max_health)
@@ -46,6 +46,8 @@ func _ready() -> void:
 	GameState.alarm_changed.connect(_on_alarm_changed)
 	GameState.hacking_status_changed.connect(_on_hacking_status_changed)
 	GameState.camera_detection_changed.connect(_on_camera_detection_changed)
+	GameState.equipment_changed.connect(_on_equipment_changed)
+	GameState.checkpoint_activated.connect(_on_checkpoint_activated)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -153,6 +155,14 @@ func _on_camera_detection_changed(progress_percent: float, warning_active: bool)
 	if warning_active:
 		camera_warning_label.text = "CAMERA DETECTION: %d%%" % int(round(progress_percent))
 		camera_warning_label.modulate = Color(1.0, 0.2, 0.32, 1.0) if progress_percent >= 75.0 else Color(1.0, 0.78, 0.15, 1.0)
+
+
+func _on_equipment_changed(distractions: int, emp_charges: int) -> void:
+	hacking_label.text = "DECOY [Q]: %d  |  EMP [F]: %d" % [distractions, emp_charges]
+
+
+func _on_checkpoint_activated(cp_name: String) -> void:
+	objective_label.text = "%s (CHECKPOINT SAVED: %s)" % [GameState.current_objective, cp_name]
 
 
 func _on_ai_awareness_changed(state_name: String, suspicion_percent: float, source_world_pos: Vector3, has_threat: bool) -> void:

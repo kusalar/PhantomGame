@@ -21,10 +21,15 @@ signal crouch_state_changed(is_crouching: bool)
 @export var stand_pivot_height: float = 1.45
 @export var crouch_pivot_height: float = 0.95
 
+const DistractionScript = preload("res://scripts/stealth/distraction_device.gd")
+
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
 var is_sprinting: bool = false
 var is_in_cover_zone: bool = false
+var distraction_count: int = 3
+var emp_charges: int = 2
+var is_dead: bool = false
 
 var _yaw: float = 0.0
 var _pitch: float = -12.0
@@ -33,6 +38,7 @@ var _was_on_floor: bool = true
 var _footstep_timer: float = 0.0
 var _controls_enabled: bool = true
 var _anim_time: float = 0.0
+var _invuln_timer: float = 0.0
 
 @onready var visual_root: Node3D = $VisualRoot
 @onready var hips_node: Node3D = $VisualRoot/Hips
@@ -55,6 +61,7 @@ func _ready() -> void:
 	camera_pivot.top_level = true
 	camera_pivot.global_position = global_position + Vector3(0.0, stand_pivot_height, 0.0)
 	_apply_crouch_state(false)
+	GameState.set_equipment_counts(distraction_count, emp_charges)
 	capture_mouse()
 
 
@@ -81,10 +88,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and not get_tree().paused:
 		if _current_interactable != null and _current_interactable.has_method("interact"):
 			_current_interactable.interact(self)
+	elif event is InputEventKey and event.pressed and not event.echo and not get_tree().paused:
+		if event.keycode == KEY_Q:
+			throw_distraction()
+		elif event.keycode == KEY_F:
+			use_emp_pulse()
 
 
 func _physics_process(delta: float) -> void:
-	if not _controls_enabled:
+	if _invuln_timer > 0.0:
+		_invuln_timer -= delta
+	if is_dead or not _controls_enabled:
 		velocity.x = lerpf(velocity.x, 0.0, 12.0 * delta)
 		velocity.z = lerpf(velocity.z, 0.0, 12.0 * delta)
 		move_and_slide()
@@ -225,6 +239,68 @@ func get_visibility_multiplier() -> float:
 
 func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
+
+
+func take_damage(amount: float) -> void:
+	if is_dead or _invuln_timer > 0.0:
+		return
+	_invuln_timer = 0.6
+	GameState.set_health(GameState.player_health - amount)
+	if GameState.player_health <= 0.0:
+		is_dead = true
+		_controls_enabled = false
+		GameState.notify_player_died()
+
+
+func reset_after_respawn(spawn_pos: Vector3) -> void:
+	is_dead = false
+	_controls_enabled = true
+	_invuln_timer = 1.0
+	global_position = spawn_pos
+	velocity = Vector3.ZERO
+	GameState.set_health(GameState.max_health)
+
+
+func throw_distraction(target_pos: Vector3 = Vector3.INF) -> bool:
+	if distraction_count <= 0:
+		return false
+	distraction_count -= 1
+	GameState.set_equipment_counts(distraction_count, emp_charges)
+
+	var dev := DistractionScript.new()
+	var col := CollisionShape3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = 0.12
+	col.shape = sph
+	dev.add_child(col)
+	get_parent().add_child(dev)
+
+	if target_pos != Vector3.INF:
+		dev.global_position = target_pos
+		dev._trigger_noise()
+	else:
+		var fwd := -camera_pivot.global_transform.basis.z
+		dev.global_position = global_position + Vector3(0.0, 1.4, 0.0) + fwd * 0.8
+		dev.linear_velocity = fwd * 8.5 + Vector3(0.0, 3.0, 0.0)
+	return true
+
+
+func use_emp_pulse() -> bool:
+	if emp_charges <= 0:
+		return false
+	emp_charges -= 1
+	GameState.set_equipment_counts(distraction_count, emp_charges)
+
+	for g in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(g) and g is Node3D and (g as Node3D).global_position.distance_to(global_position) <= 6.5:
+			if g.has_method("stun"):
+				g.stun(4.0)
+
+	for cam in get_tree().get_nodes_in_group("security_cameras"):
+		if is_instance_valid(cam) and cam is Node3D and (cam as Node3D).global_position.distance_to(global_position) <= 8.0:
+			if cam.has_method("disable_camera"):
+				cam.disable_camera()
+	return true
 
 
 func play_takedown_pose(target_pos: Vector3, duration: float) -> void:

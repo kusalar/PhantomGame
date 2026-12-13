@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://scripts/hacking/hacking_manager.gd" id="11_hackmgr"]
 [ext_resource type="Script" path="res://scripts/missions/central_core_terminal.gd" id="12_core"]
 [ext_resource type="Script" path="res://scripts/missions/data_log_terminal.gd" id="13_log"]
+[ext_resource type="Script" path="res://scripts/ai/squad_coordinator.gd" id="14_squad"]
+[ext_resource type="Script" path="res://scripts/checkpoint/checkpoint_manager.gd" id="15_cp"]
+[ext_resource type="Script" path="res://scripts/audio/audio_manager.gd" id="16_audio"]
+[ext_resource type="PackedScene" path="res://scenes/npc/civilian_npc.tscn" id="17_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_tower"]
 sky_top_color = Color(0.03, 0.06, 0.12, 1)
@@ -303,3 +307,18 @@ script = ExtResource("10_tdmgr")
 
 [node name="HackingManager" type="CanvasLayer" parent="Systems"]
 script = ExtResource("11_hackmgr")
+
+[node name="SquadCoordinator" type="Node" parent="Systems"]
+script = ExtResource("14_squad")
+
+[node name="CheckpointManager" type="Node" parent="Systems"]
+script = ExtResource("15_cp")
+
+[node name="AudioManager" type="Node" parent="Systems"]
+script = ExtResource("16_audio")
+
+[node name="CorporateStaff1" parent="." instance=ExtResource("17_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.1, 11.5)
+npc_name = "NEXUS ANALYST"
+dialogue_line = "Executive security just doubled on Floor 88. Stay out of the lobby cameras."
+safe_hide_pos = Vector3(10.0, 0.1, 16.0)

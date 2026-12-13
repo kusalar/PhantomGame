@@ -13,6 +13,10 @@ signal ai_awareness_changed(state_name: String, suspicion_percent: float, source
 signal alarm_changed(active: bool, reason: String)
 signal hacking_status_changed(status: String)
 signal camera_detection_changed(progress_percent: float, warning_active: bool)
+signal power_status_changed(power_on: bool)
+signal equipment_changed(distractions: int, emp_charges: int)
+signal checkpoint_activated(checkpoint_name: String)
+signal player_died
 
 const SAVE_PATH := "user://phantom_save.cfg"
 const SETTINGS_PATH := "user://phantom_settings.cfg"
@@ -52,9 +56,14 @@ var _camera_detections: Dictionary = {}
 var campaign: CampaignMgrScript = CampaignMgrScript.new()
 
 # User settings (Intel UHD friendly defaults)
+enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }
+
 var mouse_sensitivity: float = 0.0025
 var master_volume: float = 0.85
+var music_volume: float = 0.7
+var sfx_volume: float = 0.9
 var fullscreen: bool = false
+var difficulty: int = Difficulty.OPERATIVE
 
 
 func _ready() -> void:
@@ -161,6 +170,22 @@ func set_alarm_status(active: bool, reason: String) -> void:
 func set_hacking_status(status: String) -> void:
 	current_hacking_status = status
 	emit_signal("hacking_status_changed", status)
+
+
+func set_power_status(power_on: bool) -> void:
+	emit_signal("power_status_changed", power_on)
+
+
+func set_equipment_counts(distractions: int, emp_charges: int) -> void:
+	emit_signal("equipment_changed", distractions, emp_charges)
+
+
+func notify_checkpoint(cp_name: String) -> void:
+	emit_signal("checkpoint_activated", cp_name)
+
+
+func notify_player_died() -> void:
+	emit_signal("player_died")
 
 
 func report_camera_detection(cam_id: int, progress_01: float, active: bool) -> void:
@@ -272,11 +297,31 @@ func load_progress() -> bool:
 	return true
 
 
+func get_difficulty_name() -> String:
+	match difficulty:
+		Difficulty.RECRUIT: return "RECRUIT"
+		Difficulty.NIGHTMARE: return "NIGHTMARE"
+		_: return "OPERATIVE"
+
+
+func get_difficulty_modifiers() -> Dictionary:
+	match difficulty:
+		Difficulty.RECRUIT:
+			return {"perception_mult": 0.72, "search_mult": 0.75, "reaction_mult": 1.35, "damage_mult": 0.7}
+		Difficulty.NIGHTMARE:
+			return {"perception_mult": 1.38, "search_mult": 1.4, "reaction_mult": 0.65, "damage_mult": 1.45}
+		_:
+			return {"perception_mult": 1.0, "search_mult": 1.0, "reaction_mult": 1.0, "damage_mult": 1.0}
+
+
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("gameplay", "difficulty", difficulty)
 	cfg.save(SETTINGS_PATH)
 	apply_settings()
 
@@ -286,7 +331,10 @@ func load_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", 0.0025)
 		master_volume = cfg.get_value("audio", "master_volume", 0.85)
+		music_volume = cfg.get_value("audio", "music_volume", 0.7)
+		sfx_volume = cfg.get_value("audio", "sfx_volume", 0.9)
 		fullscreen = cfg.get_value("display", "fullscreen", false)
+		difficulty = int(cfg.get_value("gameplay", "difficulty", Difficulty.OPERATIVE))
 	apply_settings()
 
 
