@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/civilian_npc.gd" id="1_npc"]
 
@@ -7,13 +7,36 @@ radius = 0.34
 height = 1.72
 
 [sub_resource type="StandardMaterial3D" id="Mat_coat"]
-albedo_color = Color(0.68, 0.74, 0.8, 1)
-roughness = 0.7
+albedo_color = Color(0.72, 0.77, 0.83, 1)
+roughness = 0.72
 
-[sub_resource type="CapsuleMesh" id="Mesh_body"]
+[sub_resource type="StandardMaterial3D" id="Mat_slacks"]
+albedo_color = Color(0.14, 0.16, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_badge"]
+albedo_color = Color(0, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0, 0.9, 1, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
 material = SubResource("Mat_coat")
-radius = 0.28
-height = 1.55
+size = Vector3(0.38, 0.56, 0.22)
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Mat_slacks")
+radius = 0.13
+height = 0.26
+
+[sub_resource type="BoxMesh" id="Mesh_badge"]
+material = SubResource("Mat_badge")
+size = Vector3(0.08, 0.1, 0.03)
+
+[sub_resource type="CapsuleMesh" id="Mesh_leg"]
+material = SubResource("Mat_slacks")
+radius = 0.06
+height = 0.68
 
 [sub_resource type="BoxShape3D" id="Shape_interact"]
 size = Vector3(2.0, 2.0, 2.0)
@@ -27,9 +50,27 @@ script = ExtResource("1_npc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
 shape = SubResource("Shape_npc")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("Mesh_body")
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="IDBadge" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.15, 0.12)
+mesh = SubResource("Mesh_badge")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.38, 0)
+mesh = SubResource("Mesh_leg")
+
+[node name="RightLeg" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.38, 0)
+mesh = SubResource("Mesh_leg")
 
 [node name="InteractTrigger" type="Area3D" parent="."]
 collision_layer = 4

@@ -13,6 +13,29 @@ func _ready() -> void:
 	_music_player = AudioStreamPlayer.new()
 	add_child(_music_player)
 
+	if GameState.has_signal("alarm_changed"):
+		GameState.alarm_changed.connect(_on_alarm_changed)
+	if GameState.has_signal("hacking_status_changed"):
+		GameState.hacking_status_changed.connect(_on_hacking_changed)
+	if GameState.has_signal("mission_completed"):
+		GameState.mission_completed.connect(_on_mission_completed)
+
+
+func _on_alarm_changed(active: bool, _reason: String) -> void:
+	if active:
+		play_sfx("res://assets/sounds/alarm_siren.wav")
+
+
+func _on_hacking_changed(status: String) -> void:
+	if status.contains("COMPLETE"):
+		play_sfx("res://assets/sounds/hack_success.wav")
+	elif status.contains("FAILED"):
+		play_sfx("res://assets/sounds/hack_fail.wav")
+
+
+func _on_mission_completed(_mission_name: String) -> void:
+	play_sfx("res://assets/sounds/mission_complete.wav")
+
 
 func play_sfx(resource_path: String) -> void:
 	if resource_path.is_empty() or not ResourceLoader.exists(resource_path):

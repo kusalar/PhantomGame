@@ -386,16 +386,18 @@ func _apply_role_and_difficulty() -> void:
 		GuardRole.HEAVY:
 			patrol_speed = 1.75
 			chase_speed = 4.4
-			visual_root.scale = Vector3(1.12, 1.05, 1.12)
+			visual_root.scale = Vector3(1.16, 1.06, 1.16)
 		GuardRole.INVESTIGATION:
 			investigate_speed = 3.6
 			perception.detection_distance = 15.0
+			visual_root.scale = Vector3(0.96, 1.02, 0.96)
 		GuardRole.CAMERA_OPERATOR:
 			perception.fov_angle_deg = 110.0
 		GuardRole.ELITE:
 			chase_speed = 5.8
 			perception.detection_distance = 15.5
 			alert_duration = 0.32
+			visual_root.scale = Vector3(1.04, 1.05, 1.04)
 
 	perception.detection_distance *= float(mods["perception_mult"])
 	perception.base_suspicion_rate *= float(mods["perception_mult"])

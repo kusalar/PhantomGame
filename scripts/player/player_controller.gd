@@ -246,9 +246,16 @@ func take_damage(amount: float) -> void:
 		return
 	_invuln_timer = 0.6
 	GameState.set_health(GameState.player_health - amount)
+	if visual_root != null:
+		var tw := create_tween()
+		tw.tween_property(visual_root, "rotation_degrees:z", -10.0, 0.08)
+		tw.tween_property(visual_root, "rotation_degrees:z", 0.0, 0.14)
 	if GameState.player_health <= 0.0:
 		is_dead = true
 		_controls_enabled = false
+		if visual_root != null:
+			var dtw := create_tween()
+			dtw.tween_property(visual_root, "rotation_degrees:x", -80.0, 0.28)
 		GameState.notify_player_died()
 
 
@@ -258,6 +265,8 @@ func reset_after_respawn(spawn_pos: Vector3) -> void:
 	_invuln_timer = 1.0
 	global_position = spawn_pos
 	velocity = Vector3.ZERO
+	if visual_root != null:
+		visual_root.rotation_degrees = Vector3.ZERO
 	GameState.set_health(GameState.max_health)
 
 
@@ -290,6 +299,31 @@ func use_emp_pulse() -> bool:
 		return false
 	emp_charges -= 1
 	GameState.set_equipment_counts(distraction_count, emp_charges)
+
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null and audio.has_method("play_sfx"):
+		audio.play_sfx("res://assets/sounds/emp_pulse.wav")
+
+	# Lightweight expanding cyan EMP ring VFX
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.85
+	torus.outer_radius = 1.0
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.0, 0.94, 1.0, 0.85)
+	mat.emission_enabled = true
+	mat.emission = Color(0.0, 0.94, 1.0, 1.0)
+	mat.emission_energy_multiplier = 2.6
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.mesh = torus
+	ring.material_override = mat
+	get_parent().add_child(ring)
+	ring.global_position = global_position + Vector3(0.0, 0.5, 0.0)
+	var tw := ring.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(6.5, 1.0, 6.5), 0.32)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.32)
+	tw.chain().tween_callback(ring.queue_free)
 
 	for g in get_tree().get_nodes_in_group("enemies"):
 		if is_instance_valid(g) and g is Node3D and (g as Node3D).global_position.distance_to(global_position) <= 6.5:
