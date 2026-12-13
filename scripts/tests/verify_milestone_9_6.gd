@@ -23,7 +23,7 @@ func _run() -> void:
 	gs.progression.reset()
 
 	# 1. ObjectiveManager registration, multi-step, hidden discovery, failure, XP & duplicate prevention
-	var om := gs.objectives
+	var om = gs.objectives
 	om.clear()
 	om.register_objective("opt_multi", "Hack 2 Nodes", "", om.ObjType.OPTIONAL, 100, 2)
 	om.register_objective("hid_test", "Secret", "", om.ObjType.HIDDEN, 150, 1, om.ObjState.LOCKED)
