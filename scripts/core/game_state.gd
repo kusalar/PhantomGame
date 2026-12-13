@@ -2,6 +2,7 @@ extends Node
 ## Global game state, settings persistence, campaign progression, and mission/stealth signal bus for PHANTOM PROTOCOL.
 
 const CampaignMgrScript = preload("res://scripts/campaign/campaign_manager.gd")
+const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -54,6 +55,7 @@ var _camera_detections: Dictionary = {}
 
 # Campaign progression manager
 var campaign: CampaignMgrScript = CampaignMgrScript.new()
+var phantom_appearance: Dictionary = AppearanceScript.get_default_config()
 
 # User settings (Intel UHD friendly defaults)
 enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }

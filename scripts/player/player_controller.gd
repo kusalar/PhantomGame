@@ -22,6 +22,7 @@ signal crouch_state_changed(is_crouching: bool)
 @export var crouch_pivot_height: float = 0.95
 
 const DistractionScript = preload("res://scripts/stealth/distraction_device.gd")
+const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
@@ -63,6 +64,7 @@ func _ready() -> void:
 	camera_pivot.global_position = global_position + Vector3(0.0, stand_pivot_height, 0.0)
 	_apply_crouch_state(false)
 	_setup_animations()
+	AppearanceScript.apply_to_player(self, GameState.phantom_appearance)
 	GameState.set_equipment_counts(distraction_count, emp_charges)
 	capture_mouse()
 

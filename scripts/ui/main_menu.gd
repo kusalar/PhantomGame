@@ -78,6 +78,10 @@ func _on_mission_select_pressed() -> void:
 		_populate_mission_select()
 
 
+func _on_customize_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/character_customization.tscn")
+
+
 func _on_controls_pressed() -> void:
 	settings_panel.visible = false
 	mission_select_panel.visible = false

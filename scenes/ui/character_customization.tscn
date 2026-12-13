@@ -1,0 +1,237 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/character_customization.gd" id="1_cust"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.03, 0.05, 0.09, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.9, 1, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="Environment" id="Env_preview"]
+background_mode = 1
+background_color = Color(0.03, 0.05, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.6, 0.8, 1)
+ambient_light_energy = 0.9
+
+[sub_resource type="World3D" id="World3D_preview"]
+environment = SubResource("Env_preview")
+
+[node name="CharacterCustomization" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cust")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="HBox" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="PreviewCol" type="VBoxContainer" parent="Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/HBox/PreviewCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "PHANTOM // ARMORY & CUSTOMIZATION"
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="Margin/HBox/PreviewCol"]
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Margin/HBox/PreviewCol/SubViewportContainer"]
+own_world_3d = true
+world_3d = SubResource("World3D_preview")
+handle_input_locally = false
+size = Vector2i(560, 500)
+render_target_update_mode = 4
+
+[node name="PreviewCamera" type="Camera3D" parent="Margin/HBox/PreviewCol/SubViewportContainer/SubViewport"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 1.05, -2.6)
+current = true
+fov = 45.0
+
+[node name="PreviewLight" type="DirectionalLight3D" parent="Margin/HBox/PreviewCol/SubViewportContainer/SubViewport"]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 4, -2)
+light_energy = 1.2
+
+[node name="PreviewPlayer" parent="Margin/HBox/PreviewCol/SubViewportContainer/SubViewport" instance=ExtResource("2_player")]
+unique_name_in_owner = true
+
+[node name="RotateRow" type="HBoxContainer" parent="Margin/HBox/PreviewCol"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RotLeftBtn" type="Button" parent="Margin/HBox/PreviewCol/RotateRow"]
+layout_mode = 2
+text = "< ROTATE LEFT"
+
+[node name="RotRightBtn" type="Button" parent="Margin/HBox/PreviewCol/RotateRow"]
+layout_mode = 2
+text = "ROTATE RIGHT >"
+
+[node name="CustomStatusLabel" type="Label" parent="Margin/HBox/PreviewCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.88, 0.96, 1)
+text = "PRESET: PHANTOM_STANDARD"
+horizontal_alignment = 1
+
+[node name="OptionsPanel" type="PanelContainer" parent="Margin/HBox"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/HBox/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PresetsLabel" type="Label" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+text = "SUIT PRESETS"
+
+[node name="StandardPresetBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+text = "PHANTOM STANDARD"
+
+[node name="GhostPresetBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GHOST OPERATIVE"
+
+[node name="NexusPresetBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "NEXUS INFILTRATOR"
+
+[node name="VisorLabel" type="Label" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+text = "VISOR COLOR"
+
+[node name="VisorRow" type="HBoxContainer" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CyanBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/VisorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CYAN"
+
+[node name="VioletBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/VisorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "VIOLET"
+
+[node name="RedBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/VisorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RED"
+
+[node name="EmeraldBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/VisorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EMERALD"
+
+[node name="ArmorLabel" type="Label" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+text = "ARMOR FINISH"
+
+[node name="ArmorRow" type="HBoxContainer" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GraphiteBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ArmorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GRAPHITE"
+
+[node name="CharcoalBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ArmorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CHARCOAL"
+
+[node name="ObsidianBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ArmorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "OBSIDIAN"
+
+[node name="Spacer" type="Control" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="Margin/HBox/OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ApplyBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "APPLY & SAVE"
+
+[node name="ResetBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ActionRow"]
+layout_mode = 2
+text = "RESET"
+
+[node name="BackBtn" type="Button" parent="Margin/HBox/OptionsPanel/VBox/ActionRow"]
+layout_mode = 2
+text = "BACK"
+
+[connection signal="pressed" from="Margin/HBox/PreviewCol/RotateRow/RotLeftBtn" to="." method="_on_rotate_left_pressed"]
+[connection signal="pressed" from="Margin/HBox/PreviewCol/RotateRow/RotRightBtn" to="." method="_on_rotate_right_pressed"]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/StandardPresetBtn" to="." method="_on_preset_selected" binds= ["PHANTOM_STANDARD"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/GhostPresetBtn" to="." method="_on_preset_selected" binds= ["GHOST_OPERATIVE"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/NexusPresetBtn" to="." method="_on_preset_selected" binds= ["NEXUS_INFILTRATOR"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/VisorRow/CyanBtn" to="." method="_on_visor_selected" binds= ["CYAN"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/VisorRow/VioletBtn" to="." method="_on_visor_selected" binds= ["VIOLET"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/VisorRow/RedBtn" to="." method="_on_visor_selected" binds= ["RED"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/VisorRow/EmeraldBtn" to="." method="_on_visor_selected" binds= ["EMERALD"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ArmorRow/GraphiteBtn" to="." method="_on_armor_selected" binds= ["GRAPHITE"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ArmorRow/CharcoalBtn" to="." method="_on_armor_selected" binds= ["CHARCOAL"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ArmorRow/ObsidianBtn" to="." method="_on_armor_selected" binds= ["OBSIDIAN"]]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ActionRow/ApplyBtn" to="." method="_on_apply_pressed"]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ActionRow/ResetBtn" to="." method="_on_reset_pressed"]
+[connection signal="pressed" from="Margin/HBox/OptionsPanel/VBox/ActionRow/BackBtn" to="." method="_on_back_pressed"]
