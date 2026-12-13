@@ -86,6 +86,10 @@ func _on_skill_tree_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/skill_tree_menu.tscn")
 
 
+func _on_loadout_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/gadget_loadout_menu.tscn")
+
+
 func _on_controls_pressed() -> void:
 	settings_panel.visible = false
 	mission_select_panel.visible = false

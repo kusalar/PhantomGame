@@ -30,7 +30,14 @@ var is_sprinting: bool = false
 var is_in_cover_zone: bool = false
 var distraction_count: int = 3
 var emp_charges: int = 2
+var scanner_charges: int = 2
+var cloak_charges: int = 2
+var is_cloaked: bool = false
 var is_dead: bool = false
+
+var _cloak_timer: float = 0.0
+var _scanner_cooldown: float = 0.0
+var _cloak_cooldown: float = 0.0
 
 var _yaw: float = 0.0
 var _pitch: float = -12.0
@@ -100,11 +107,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			throw_distraction()
 		elif event.keycode == KEY_F:
 			use_emp_pulse()
+		elif event.keycode == KEY_R:
+			use_threat_scanner()
+		elif event.keycode == KEY_G:
+			use_stealth_cloak()
 
 
 func _physics_process(delta: float) -> void:
 	if _invuln_timer > 0.0:
 		_invuln_timer -= delta
+	if _scanner_cooldown > 0.0:
+		_scanner_cooldown -= delta
+	if _cloak_cooldown > 0.0:
+		_cloak_cooldown -= delta
+	if is_cloaked:
+		_cloak_timer -= delta
+		if _cloak_timer <= 0.0:
+			is_cloaked = false
+			if visual_root != null:
+				visual_root.scale = Vector3.ONE
 	if is_dead or not _controls_enabled:
 		velocity.x = lerpf(velocity.x, 0.0, 12.0 * delta)
 		velocity.z = lerpf(velocity.z, 0.0, 12.0 * delta)
@@ -242,6 +263,8 @@ func get_visibility_multiplier() -> float:
 		mult *= 1.35
 	if is_in_cover_zone:
 		mult *= 0.35
+	if is_cloaked:
+		mult *= 0.45
 	return mult
 
 
@@ -344,6 +367,29 @@ func use_emp_pulse() -> bool:
 		if is_instance_valid(cam) and cam is Node3D and (cam as Node3D).global_position.distance_to(global_position) <= 8.0:
 			if cam.has_method("disable_camera"):
 				cam.disable_camera()
+	return true
+
+
+func use_threat_scanner() -> bool:
+	if scanner_charges <= 0 or _scanner_cooldown > 0.0:
+		return false
+	scanner_charges -= 1
+	_scanner_cooldown = 8.0
+	var count := 0
+	for g in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(g) and g is Node3D and (g as Node3D).global_position.distance_to(global_position) <= 18.0:
+			count += 1
+	GameState.set_interaction_prompt("THREAT SCANNER: %d HOSTILES WITHIN 18M" % count, true)
+	return true
+
+
+func use_stealth_cloak() -> bool:
+	if cloak_charges <= 0 or _cloak_cooldown > 0.0 or is_cloaked:
+		return false
+	cloak_charges -= 1
+	is_cloaked = true
+	_cloak_timer = 4.5
+	_cloak_cooldown = 12.0
 	return true
 
 

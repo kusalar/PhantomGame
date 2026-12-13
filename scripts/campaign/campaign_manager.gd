@@ -87,6 +87,11 @@ func load_campaign() -> bool:
 		var gs2 := tree2.root.get_node_or_null("GameState") if tree2 != null else null
 		if gs2 != null and "progression" in gs2:
 			gs2.progression.from_dict(loaded["progression"])
+	if loaded.get("loadout") is Dictionary and not (loaded["loadout"] as Dictionary).is_empty():
+		var tree3 := Engine.get_main_loop() as SceneTree
+		var gs3 := tree3.root.get_node_or_null("GameState") if tree3 != null else null
+		if gs3 != null and "gadget_loadout" in gs3:
+			gs3.gadget_loadout.from_dict(loaded["loadout"])
 
 	var m_dict: Variant = loaded.get("missions", {})
 	if m_dict is Dictionary:
@@ -106,6 +111,7 @@ func save_campaign() -> int:
 
 	var app_data := {}
 	var prog_data := {}
+	var loadout_data := {}
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null:
 		var gs := tree.root.get_node_or_null("GameState")
@@ -113,6 +119,8 @@ func save_campaign() -> int:
 			app_data = gs.phantom_appearance
 		if gs != null and "progression" in gs:
 			prog_data = gs.progression.to_dict()
+		if gs != null and "gadget_loadout" in gs:
+			loadout_data = gs.gadget_loadout.to_dict()
 
 	var payload := {
 		"current_mission_id": current_mission_id,
@@ -122,6 +130,7 @@ func save_campaign() -> int:
 		"missions": m_out,
 		"appearance": app_data,
 		"progression": prog_data,
+		"loadout": loadout_data,
 	}
 	return SaveMgrScript.save_campaign(payload, save_path)
 

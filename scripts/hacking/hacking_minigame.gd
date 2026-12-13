@@ -98,7 +98,8 @@ func start_minigame(terminal_name: String, difficulty: int = Gen.Difficulty.NORM
 
 func _generate_and_build() -> void:
 	_puzzle = Gen.generate_puzzle(_difficulty)
-	_time_limit = float(_puzzle["time_limit"]) + GameState.progression.get_hack_time_bonus()
+	var toolkit_bonus := 5.0 if GameState.gadget_loadout.is_equipped("HACKING_TOOLKIT") else 0.0
+	_time_limit = float(_puzzle["time_limit"]) + GameState.progression.get_hack_time_bonus() + toolkit_bonus
 	_time_remaining = _time_limit
 	status_label.text = "ROUTE SIGNAL FROM GREEN SOURCE (LEFT) TO MAGENTA NODE (RIGHT)"
 	status_label.modulate = Color(0.7, 0.92, 1.0, 1.0)

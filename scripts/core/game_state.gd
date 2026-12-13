@@ -4,6 +4,7 @@ extends Node
 const CampaignMgrScript = preload("res://scripts/campaign/campaign_manager.gd")
 const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
 const ProgressionScript = preload("res://scripts/player/phantom_progression.gd")
+const LoadoutScript = preload("res://scripts/player/gadget_loadout.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -58,6 +59,7 @@ var _camera_detections: Dictionary = {}
 var campaign: CampaignMgrScript = CampaignMgrScript.new()
 var phantom_appearance: Dictionary = AppearanceScript.get_default_config()
 var progression: ProgressionScript = ProgressionScript.new()
+var gadget_loadout: LoadoutScript = LoadoutScript.new()
 
 # User settings (Intel UHD friendly defaults)
 enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }
