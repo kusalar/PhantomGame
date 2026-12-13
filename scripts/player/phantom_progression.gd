@@ -62,6 +62,16 @@ func award_mission_xp(mission_id: String, rank: String, alarm_triggered: bool, i
 	return earned
 
 
+func award_optional_xp(reward_id: String, xp: int) -> int:
+	if xp <= 0:
+		return 0
+	if bool(mission_xp_records.get(reward_id, false)):
+		return 0
+	mission_xp_records[reward_id] = true
+	add_xp(xp)
+	return xp
+
+
 func has_skill(skill_id: String) -> bool:
 	return int(purchased_skills.get(skill_id, 0)) > 0
 

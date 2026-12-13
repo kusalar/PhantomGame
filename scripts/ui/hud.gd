@@ -48,6 +48,7 @@ func _ready() -> void:
 	GameState.camera_detection_changed.connect(_on_camera_detection_changed)
 	GameState.equipment_changed.connect(_on_equipment_changed)
 	GameState.checkpoint_activated.connect(_on_checkpoint_activated)
+	GameState.objectives.objectives_updated.connect(_on_objectives_updated)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -163,6 +164,12 @@ func _on_equipment_changed(distractions: int, emp_charges: int) -> void:
 
 func _on_checkpoint_activated(cp_name: String) -> void:
 	objective_label.text = "%s (CHECKPOINT SAVED: %s)" % [GameState.current_objective, cp_name]
+
+
+func _on_objectives_updated() -> void:
+	var summary := GameState.objectives.format_hud_summary()
+	if not summary.is_empty():
+		objective_label.text = summary
 
 
 func _on_ai_awareness_changed(state_name: String, suspicion_percent: float, source_world_pos: Vector3, has_threat: bool) -> void:

@@ -5,6 +5,7 @@ const CampaignMgrScript = preload("res://scripts/campaign/campaign_manager.gd")
 const AppearanceScript = preload("res://scripts/player/phantom_appearance.gd")
 const ProgressionScript = preload("res://scripts/player/phantom_progression.gd")
 const LoadoutScript = preload("res://scripts/player/gadget_loadout.gd")
+const ObjMgrScript = preload("res://scripts/missions/objective_manager.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -60,6 +61,7 @@ var campaign: CampaignMgrScript = CampaignMgrScript.new()
 var phantom_appearance: Dictionary = AppearanceScript.get_default_config()
 var progression: ProgressionScript = ProgressionScript.new()
 var gadget_loadout: LoadoutScript = LoadoutScript.new()
+var objectives: ObjMgrScript = ObjMgrScript.new()
 
 # User settings (Intel UHD friendly defaults)
 enum Difficulty { RECRUIT, OPERATIVE, NIGHTMARE }
@@ -79,6 +81,7 @@ func _ready() -> void:
 
 func begin_mission(mission_id: String, mission_title: String, initial_objective: String) -> void:
 	reset_mission_state()
+	objectives.clear()
 	current_mission_id = mission_id
 	current_mission_name = mission_title
 	current_objective = initial_objective

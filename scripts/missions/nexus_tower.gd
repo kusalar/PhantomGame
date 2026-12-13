@@ -22,6 +22,18 @@ func _ready() -> void:
 	exec_terminal.terminal_activated.connect(_on_exec_terminal_activated)
 	core_terminal.core_decision_made.connect(_on_core_decision_made)
 
+	var om := GameState.objectives
+	om.register_objective("m3_main", "Resolve Project AEGIS at Central Core", "", om.ObjType.MAIN, 0)
+	om.register_objective("m3_opt_intel", "Discover Vance Executive Memo", "", om.ObjType.OPTIONAL, 75)
+	om.register_objective("m3_opt_cam", "Disable Executive Surveillance", "", om.ObjType.OPTIONAL, 100)
+	om.register_objective("m3_hidden_quiet", "Reach Core without triggering alarm", "", om.ObjType.HIDDEN, 150, 1, om.ObjState.LOCKED)
+	var tlog := get_node_or_null("Interactables/TruthLog")
+	if tlog != null and tlog.has_signal("log_read"):
+		tlog.log_read.connect(func(_id: String): om.complete_objective("m3_opt_intel", GameState.progression))
+	var cam := get_node_or_null("Security/SecurityCamera1")
+	if cam != null and cam.has_signal("camera_disabled"):
+		cam.camera_disabled.connect(func(): om.complete_objective("m3_opt_cam", GameState.progression))
+
 	_cinematic = CinematicMgrScript.new()
 	add_child(_cinematic)
 

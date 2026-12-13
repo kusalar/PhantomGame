@@ -24,6 +24,20 @@ func _ready() -> void:
 	security_terminal.terminal_activated.connect(_on_terminal_activated)
 	_apply_mission1_consequences()
 
+	var om := GameState.objectives
+	om.register_objective("m2_main", "Escape the underground facility", "", om.ObjType.MAIN, 0)
+	om.register_objective("m2_opt_power", "Cut facility power network", "", om.ObjType.OPTIONAL, 100)
+	om.register_objective("m2_opt_intel", "Recover Project AEGIS Research Log", "", om.ObjType.OPTIONAL, 75)
+	om.register_objective("m2_hidden_quiet", "Escape without full lockdown", "", om.ObjType.HIDDEN, 150, 1, om.ObjState.LOCKED)
+	var pp := get_node_or_null("Interactables/PowerPanel")
+	if pp != null and pp.has_signal("power_toggled"):
+		pp.power_toggled.connect(func(on: bool):
+			if not on: om.complete_objective("m2_opt_power", GameState.progression)
+		)
+	var log1 := get_node_or_null("Interactables/DataLog1")
+	if log1 != null and log1.has_signal("log_read"):
+		log1.log_read.connect(func(_id: String): om.complete_objective("m2_opt_intel", GameState.progression))
+
 	_cinematic = CinematicMgrScript.new()
 	add_child(_cinematic)
 
