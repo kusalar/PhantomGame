@@ -21,6 +21,7 @@ extends CanvasLayer
 @onready var mission_complete_panel: PanelContainer = %MissionCompletePanel
 @onready var result_rank_label: Label = %ResultRankLabel
 @onready var mission_stats_label: Label = %MissionStatsLabel
+@onready var next_mission_btn: Button = %NextMissionBtn
 
 
 func _ready() -> void:
@@ -115,8 +116,17 @@ func _on_mission_completed(_mission_name: String) -> void:
 	)
 
 	mission_complete_panel.visible = true
+	var next_scene := GameState.campaign.get_next_mission_scene(GameState.current_mission_id)
+	next_mission_btn.visible = not next_scene.is_empty()
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_next_mission_pressed() -> void:
+	var next_scene := GameState.campaign.get_next_mission_scene(GameState.current_mission_id)
+	if not next_scene.is_empty():
+		get_tree().paused = false
+		get_tree().change_scene_to_file(next_scene)
 
 
 func _on_alarm_changed(active: bool, reason: String) -> void:

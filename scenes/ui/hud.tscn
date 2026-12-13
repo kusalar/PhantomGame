@@ -331,6 +331,12 @@ text = "Detection History: Undetected"
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="NextMissionBtn" type="Button" parent="Root/MissionCompletePanel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "PROCEED TO NEXT MISSION"
+
 [node name="ReturnBtn" type="Button" parent="Root/MissionCompletePanel/VBox"]
 layout_mode = 2
 text = "RETURN TO MAIN MENU"
@@ -385,6 +391,7 @@ text = "MAIN MENU"
 layout_mode = 2
 text = "EXIT GAME"
 
+[connection signal="pressed" from="Root/MissionCompletePanel/VBox/NextMissionBtn" to="." method="_on_next_mission_pressed"]
 [connection signal="pressed" from="Root/MissionCompletePanel/VBox/ReturnBtn" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="Root/PauseOverlay/PausePanel/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="Root/PauseOverlay/PausePanel/VBox/MainMenuBtn" to="." method="_on_main_menu_pressed"]

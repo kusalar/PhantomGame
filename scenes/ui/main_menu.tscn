@@ -132,7 +132,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.22, 0.56, 1)
 theme_override_font_sizes/font_size = 14
-text = "YEAR 2091 // NEXUS INFRASTRUCTURE BREACH"
+text = "YEAR 2089 // NEXUS INFRASTRUCTURE BREACH"
 
 [node name="TitleLabel" type="Label" parent="MarginContainer/Layout/Header"]
 unique_name_in_owner = true
@@ -149,7 +149,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.82, 0.9, 1)
 theme_override_font_sizes/font_size = 16
-text = "OPERATION: GHOST IN THE GRID  |  STEALTH INFILTRATION BUILD v0.1"
+text = "3-MISSION STEALTH CAMPAIGN  |  PROJECT AEGIS"
 
 [node name="Spacer" type="Control" parent="MarginContainer/Layout"]
 layout_mode = 2
@@ -173,7 +173,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "NEW GAME"
+text = "NEW CAMPAIGN"
 alignment = 0
 
 [node name="ContinueButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
@@ -187,7 +187,19 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "CONTINUE"
+text = "CONTINUE CAMPAIGN"
+alignment = 0
+
+[node name="MissionSelectButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "MISSION SELECT"
 alignment = 0
 
 [node name="SettingsButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
@@ -290,6 +302,34 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "APPLY & CLOSE"
 
+[node name="MissionSelectPanel" type="PanelContainer" parent="MarginContainer/Layout/BodyRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow/MissionSelectPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MarginContainer/Layout/BodyRow/MissionSelectPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "CAMPAIGN // MISSION SELECT"
+
+[node name="MissionListBox" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow/MissionSelectPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CloseMissionSelectBtn" type="Button" parent="MarginContainer/Layout/BodyRow/MissionSelectPanel/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "CLOSE"
+
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/Layout"]
 layout_mode = 2
 
@@ -303,8 +343,10 @@ text = "STATUS: STANDBY // COMPATIBILITY RENDERER ACTIVE (INTEL UHD OPTIMIZED)"
 
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/NewGameButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/MissionSelectButton" to="." method="_on_mission_select_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ExitButton" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MissionSelectPanel/VBox/CloseMissionSelectBtn" to="." method="_on_close_mission_select_pressed"]
 [connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow/SensitivitySlider" to="." method="_on_sensitivity_changed"]
 [connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow/VolumeSlider" to="." method="_on_volume_changed"]
 [connection signal="toggled" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/FullscreenCheck" to="." method="_on_fullscreen_toggled"]

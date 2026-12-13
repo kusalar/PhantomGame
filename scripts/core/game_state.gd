@@ -1,5 +1,7 @@
 extends Node
-## Global game state, settings persistence, and mission/stealth signal bus for PHANTOM PROTOCOL.
+## Global game state, settings persistence, campaign progression, and mission/stealth signal bus for PHANTOM PROTOCOL.
+
+const CampaignMgrScript = preload("res://scripts/campaign/campaign_manager.gd")
 
 signal objective_changed(new_objective: String)
 signal stealth_changed(status: String, detection_level: float)
@@ -46,6 +48,9 @@ var current_alarm_active: bool = false
 var _enemy_awareness: Dictionary = {}
 var _camera_detections: Dictionary = {}
 
+# Campaign progression manager
+var campaign: CampaignMgrScript = CampaignMgrScript.new()
+
 # User settings (Intel UHD friendly defaults)
 var mouse_sensitivity: float = 0.0025
 var master_volume: float = 0.85
@@ -54,6 +59,16 @@ var fullscreen: bool = false
 
 func _ready() -> void:
 	load_settings()
+	campaign.load_campaign()
+
+
+func begin_mission(mission_id: String, mission_title: String, initial_objective: String) -> void:
+	reset_mission_state()
+	current_mission_id = mission_id
+	current_mission_name = mission_title
+	current_objective = initial_objective
+	campaign.current_mission_id = mission_id
+	emit_signal("objective_changed", current_objective)
 
 
 func reset_mission_state() -> void:
@@ -111,6 +126,7 @@ func complete_mission() -> void:
 		return
 	mission_complete = true
 	mission_rank = get_mission_classification()
+	campaign.complete_mission(current_mission_id, mission_rank, mission_elapsed_time)
 	save_progress()
 	emit_signal("mission_completed", current_mission_name)
 
