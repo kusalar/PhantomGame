@@ -185,6 +185,9 @@ func _update_camera(delta: float) -> void:
 	var target_pos := global_position + Vector3(0.0, target_height, 0.0)
 	camera_pivot.global_position = camera_pivot.global_position.lerp(target_pos, camera_follow_speed * delta)
 	camera_pivot.rotation = Vector3(deg_to_rad(_pitch), _yaw, 0.0)
+	if camera != null:
+		var target_fov := 77.0 if is_sprinting else (68.0 if is_crouching else 72.0)
+		camera.fov = lerpf(camera.fov, target_fov, 8.0 * delta)
 
 
 func _apply_crouch_state(crouching: bool) -> void:

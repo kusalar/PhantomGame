@@ -48,6 +48,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = lerpf(velocity.x, 0.0, 8.0 * delta)
 		velocity.z = lerpf(velocity.z, 0.0, 8.0 * delta)
 
+	var vis := get_node_or_null("VisualRoot") as Node3D
+	if vis != null:
+		vis.scale.y = lerpf(vis.scale.y, 0.72 if current_state == NPCState.HIDE else 1.0, 8.0 * delta)
+
 	move_and_slide()
 
 

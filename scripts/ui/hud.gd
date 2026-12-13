@@ -118,7 +118,10 @@ func _on_mission_completed(_mission_name: String) -> void:
 		]
 	)
 
+	mission_complete_panel.modulate.a = 0.0
 	mission_complete_panel.visible = true
+	var tw := create_tween()
+	tw.tween_property(mission_complete_panel, "modulate:a", 1.0, 0.25)
 	var next_scene := GameState.campaign.get_next_mission_scene(GameState.current_mission_id)
 	next_mission_btn.visible = not next_scene.is_empty()
 	if DisplayServer.get_name() != "headless":
