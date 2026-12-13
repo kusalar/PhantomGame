@@ -39,4 +39,8 @@ func toggle_power() -> void:
 				cam.is_disabled = false
 
 	GameState.set_power_status(power_enabled)
+	if not power_enabled:
+		var squad := get_tree().get_first_node_in_group("squad_coordinator")
+		if squad != null and squad.has_method("report_environmental_evidence"):
+			squad.report_environmental_evidence("POWER_FAILURE", global_position, 2)
 	emit_signal("power_toggled", power_enabled)

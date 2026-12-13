@@ -4,6 +4,7 @@ extends Node
 ## last known player position, noise positions, hiding spots, investigation history, and elapsed time.
 
 const MAX_INVESTIGATION_HISTORY := 6
+const MEMORY_DECAY_SECONDS := 25.0
 
 var last_known_player_pos: Vector3 = Vector3.ZERO
 var has_last_known_player_pos: bool = false
@@ -16,6 +17,7 @@ var has_last_known_hiding_pos: bool = false
 
 var previous_investigation_positions: Array[Vector3] = []
 var time_since_last_detection: float = 999.0
+var evidence_records: Array[Dictionary] = []
 
 # Key: quantized Vector3i -> { "pos": Vector3, "count": int }
 var _hiding_spot_usage: Dictionary = {}
@@ -23,6 +25,20 @@ var _hiding_spot_usage: Dictionary = {}
 
 func _process(delta: float) -> void:
 	time_since_last_detection += delta
+	for i in range(evidence_records.size() - 1, -1, -1):
+		evidence_records[i]["age"] = float(evidence_records[i]["age"]) + delta
+		if float(evidence_records[i]["age"]) > MEMORY_DECAY_SECONDS:
+			evidence_records.remove_at(i)
+
+
+func record_evidence(evidence_type: String, pos: Vector3, priority: int = 1) -> void:
+	evidence_records.append({"type": evidence_type, "pos": pos, "age": 0.0, "priority": priority})
+	if evidence_records.size() > 10:
+		evidence_records.pop_front()
+
+
+func has_confirmed_sighting() -> bool:
+	return has_last_known_player_pos and time_since_last_detection < 8.0
 
 
 func record_player_sighting(pos: Vector3, player_in_cover: bool = false) -> void:

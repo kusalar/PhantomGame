@@ -4,6 +4,9 @@ extends Node
 
 signal squad_sighting_broadcast(reporter: Node3D, last_known_pos: Vector3)
 signal reinforcements_deployed(count: int)
+signal alert_stage_changed(stage_name: String)
+
+enum AlertStage { NORMAL, SUSPICIOUS, SEARCH, ALERT, LOCKDOWN }
 
 const GuardScene = preload("res://scenes/enemies/security_guard.tscn")
 
@@ -11,6 +14,8 @@ const GuardScene = preload("res://scenes/enemies/security_guard.tscn")
 @export var max_reinforcements: int = 2
 @export var reinforcement_spawn_paths: Array[NodePath] = []
 
+var squad_alert_stage: AlertStage = AlertStage.NORMAL
+var _alert_recovery_timer: float = 0.0
 var _search_slot_index: int = 0
 var _reinforcements_spawned: int = 0
 var _last_broadcast_time: float = -10.0
@@ -18,6 +23,53 @@ var _last_broadcast_time: float = -10.0
 
 func _ready() -> void:
 	add_to_group("squad_coordinator")
+
+
+func _process(delta: float) -> void:
+	if squad_alert_stage != AlertStage.NORMAL:
+		_alert_recovery_timer -= delta
+		if _alert_recovery_timer <= 0.0:
+			set_alert_stage(AlertStage.NORMAL)
+
+
+func set_alert_stage(stage: AlertStage) -> void:
+	if squad_alert_stage == stage:
+		return
+	squad_alert_stage = stage
+	_alert_recovery_timer = 18.0 if stage != AlertStage.NORMAL else 0.0
+	emit_signal("alert_stage_changed", get_alert_stage_name())
+
+
+func get_alert_stage_name() -> String:
+	match squad_alert_stage:
+		AlertStage.SUSPICIOUS: return "SUSPICIOUS"
+		AlertStage.SEARCH: return "SEARCH"
+		AlertStage.ALERT: return "ALERT"
+		AlertStage.LOCKDOWN: return "LOCKDOWN"
+		_: return "NORMAL"
+
+
+func report_environmental_evidence(evidence_type: String, pos: Vector3, priority: int = 1) -> Node3D:
+	if priority >= 2 and squad_alert_stage < AlertStage.SUSPICIOUS:
+		set_alert_stage(AlertStage.SUSPICIOUS)
+
+	var best_guard: Node3D = null
+	var best_score := INF
+	for g in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(g) or not (g is Node3D):
+			continue
+		var dist := (g as Node3D).global_position.distance_to(pos)
+		var score := dist
+		if evidence_type == "DISABLED_CAMERA" and "guard_role" in g:
+			if g.guard_role == g.GuardRole.CAMERA_OPERATOR or g.guard_role == g.GuardRole.INVESTIGATION:
+				score *= 0.45
+		if score < best_score:
+			best_score = score
+			best_guard = g as Node3D
+
+	if best_guard != null and best_guard.has_method("receive_environmental_evidence"):
+		best_guard.receive_environmental_evidence(evidence_type, pos)
+	return best_guard
 
 
 func broadcast_sighting(reporter: Node3D, last_known_pos: Vector3) -> void:

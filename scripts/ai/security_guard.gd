@@ -366,8 +366,19 @@ func receive_squad_sighting(last_known_pos: Vector3) -> void:
 	if state_machine.current_state in [StateMachineScript.State.INCAPACITATED, StateMachineScript.State.ALERT, StateMachineScript.State.CHASE]:
 		return
 	memory.record_noise(last_known_pos)
+	memory.record_evidence("SQUAD_SIGHTING", last_known_pos, 2)
 	_investigate_target = last_known_pos
 	perception.suspicion_level = maxf(perception.suspicion_level, 0.58)
+	state_machine.transition_to(StateMachineScript.State.INVESTIGATE)
+
+
+func receive_environmental_evidence(evidence_type: String, pos: Vector3) -> void:
+	if state_machine.current_state in [StateMachineScript.State.INCAPACITATED, StateMachineScript.State.ALERT, StateMachineScript.State.CHASE]:
+		return
+	memory.record_evidence(evidence_type, pos, 2)
+	memory.record_noise(pos)
+	_investigate_target = pos
+	perception.suspicion_level = maxf(perception.suspicion_level, 0.48)
 	state_machine.transition_to(StateMachineScript.State.INVESTIGATE)
 
 

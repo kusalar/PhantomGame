@@ -98,6 +98,9 @@ func disable_camera() -> void:
 		_debug_cone.visible = false
 	head_pivot.rotation.x = deg_to_rad(-28.0)
 	_update_indicator_color(Color(0.22, 0.26, 0.3, 1.0), false)
+	var squad := get_tree().get_first_node_in_group("squad_coordinator")
+	if squad != null and squad.has_method("report_environmental_evidence"):
+		squad.report_environmental_evidence("DISABLED_CAMERA", global_position, 2)
 	emit_signal("camera_disabled")
 
 
