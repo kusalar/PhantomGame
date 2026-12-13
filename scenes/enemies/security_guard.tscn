@@ -1,0 +1,180 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/security_guard.gd" id="1_guard"]
+[ext_resource type="Script" path="res://scripts/ai/enemy_state_machine.gd" id="2_fsm"]
+[ext_resource type="Script" path="res://scripts/ai/enemy_perception.gd" id="3_perc"]
+[ext_resource type="Script" path="res://scripts/ai/enemy_memory.gd" id="4_mem"]
+[ext_resource type="Script" path="res://scripts/ai/patrol_manager.gd" id="5_patrol"]
+[ext_resource type="Script" path="res://scripts/stealth/takedown_area.gd" id="6_takedown"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_guard"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_guard_suit"]
+albedo_color = Color(0.12, 0.13, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_guard_armor"]
+albedo_color = Color(0.22, 0.24, 0.29, 1)
+metallic = 0.68
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_pelvis"]
+material = SubResource("Mat_guard_suit")
+size = Vector3(0.4, 0.2, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_torso"]
+material = SubResource("Mat_guard_suit")
+size = Vector3(0.46, 0.5, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_chest"]
+material = SubResource("Mat_guard_armor")
+size = Vector3(0.5, 0.34, 0.32)
+
+[sub_resource type="SphereMesh" id="Mesh_helmet"]
+material = SubResource("Mat_guard_armor")
+radius = 0.155
+height = 0.31
+
+[sub_resource type="BoxMesh" id="Mesh_visor"]
+size = Vector3(0.26, 0.08, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_pauldron"]
+material = SubResource("Mat_guard_armor")
+size = Vector3(0.18, 0.15, 0.2)
+
+[sub_resource type="CapsuleMesh" id="Mesh_limb"]
+material = SubResource("Mat_guard_suit")
+radius = 0.065
+height = 0.36
+
+[sub_resource type="BoxMesh" id="Mesh_boot"]
+material = SubResource("Mat_guard_armor")
+size = Vector3(0.14, 0.13, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body_detect"]
+size = Vector3(1.8, 1.4, 1.8)
+
+[node name="SecurityGuard" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_guard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_guard")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Hips" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="PelvisMesh" type="MeshInstance3D" parent="VisualRoot/Hips"]
+mesh = SubResource("Mesh_pelvis")
+
+[node name="Torso" type="Node3D" parent="VisualRoot/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="TorsoMesh" type="MeshInstance3D" parent="VisualRoot/Hips/Torso"]
+mesh = SubResource("Mesh_torso")
+
+[node name="ChestArmor" type="MeshInstance3D" parent="VisualRoot/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("Mesh_chest")
+
+[node name="HeadPivot" type="Node3D" parent="VisualRoot/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="HelmetMesh" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/HeadPivot"]
+mesh = SubResource("Mesh_helmet")
+
+[node name="VisorMesh" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.11)
+mesh = SubResource("Mesh_visor")
+
+[node name="LeftArmPivot" type="Node3D" parent="VisualRoot/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.18, 0)
+
+[node name="Pauldron" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/LeftArmPivot"]
+mesh = SubResource("Mesh_pauldron")
+
+[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/LeftArmPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/LeftArmPivot"]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, -0.46, -0.03)
+mesh = SubResource("Mesh_limb")
+
+[node name="RightArmPivot" type="Node3D" parent="VisualRoot/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.18, 0)
+
+[node name="Pauldron" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/RightArmPivot"]
+mesh = SubResource("Mesh_pauldron")
+
+[node name="UpperArm" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/RightArmPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Forearm" type="MeshInstance3D" parent="VisualRoot/Hips/Torso/RightArmPivot"]
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, 0, -0.46, -0.03)
+mesh = SubResource("Mesh_limb")
+
+[node name="LeftLegPivot" type="Node3D" parent="VisualRoot/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, -0.08, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="VisualRoot/Hips/LeftLegPivot"]
+transform = Transform3D(1.25, 0, 0, 0, 1.2, 0, 0, 0, 1.25, 0, -0.22, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Shin" type="MeshInstance3D" parent="VisualRoot/Hips/LeftLegPivot"]
+transform = Transform3D(1.08, 0, 0, 0, 1.15, 0, 0, 0, 1.08, 0, -0.58, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Boot" type="MeshInstance3D" parent="VisualRoot/Hips/LeftLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.77, -0.04)
+mesh = SubResource("Mesh_boot")
+
+[node name="RightLegPivot" type="Node3D" parent="VisualRoot/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.08, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="VisualRoot/Hips/RightLegPivot"]
+transform = Transform3D(1.25, 0, 0, 0, 1.2, 0, 0, 0, 1.25, 0, -0.22, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Shin" type="MeshInstance3D" parent="VisualRoot/Hips/RightLegPivot"]
+transform = Transform3D(1.08, 0, 0, 0, 1.15, 0, 0, 0, 1.08, 0, -0.58, 0)
+mesh = SubResource("Mesh_limb")
+
+[node name="Boot" type="MeshInstance3D" parent="VisualRoot/Hips/RightLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.77, -0.04)
+mesh = SubResource("Mesh_boot")
+
+[node name="StateLabel3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+billboard = 1
+modulate = Color(0.15, 0.72, 1, 1)
+text = "PATROL"
+font_size = 28
+
+[node name="TakedownTrigger" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("6_takedown")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TakedownTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_body_detect")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("2_fsm")
+
+[node name="EnemyPerception" type="Node3D" parent="."]
+script = ExtResource("3_perc")
+
+[node name="EnemyMemory" type="Node" parent="."]
+script = ExtResource("4_mem")
+
+[node name="PatrolManager" type="Node" parent="."]
+script = ExtResource("5_patrol")

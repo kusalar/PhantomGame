@@ -1,0 +1,265 @@
+extends CharacterBody3D
+## Third-person cyber-operative controller for PHANTOM.
+## Supports WASD movement relative to camera, sprint, crouch, jump, smooth camera orbit,
+## mouse capture/release, and nearby interactable detection.
+
+signal crouch_state_changed(is_crouching: bool)
+
+@export_group("Movement")
+@export var walk_speed: float = 4.5
+@export var sprint_speed: float = 7.8
+@export var crouch_speed: float = 2.4
+@export var acceleration: float = 12.0
+@export var deceleration: float = 14.0
+@export var rotation_speed: float = 10.0
+@export var jump_velocity: float = 5.2
+
+@export_group("Camera")
+@export var min_pitch_deg: float = -45.0
+@export var max_pitch_deg: float = 55.0
+@export var camera_follow_speed: float = 14.0
+@export var stand_pivot_height: float = 1.45
+@export var crouch_pivot_height: float = 0.95
+
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var is_crouching: bool = false
+var is_sprinting: bool = false
+var is_in_cover_zone: bool = false
+
+var _yaw: float = 0.0
+var _pitch: float = -12.0
+var _current_interactable: Node = null
+var _was_on_floor: bool = true
+var _footstep_timer: float = 0.0
+var _controls_enabled: bool = true
+var _anim_time: float = 0.0
+
+@onready var visual_root: Node3D = $VisualRoot
+@onready var hips_node: Node3D = $VisualRoot/Hips
+@onready var left_leg: Node3D = $VisualRoot/Hips/LeftLegPivot
+@onready var right_leg: Node3D = $VisualRoot/Hips/RightLegPivot
+@onready var left_arm: Node3D = $VisualRoot/Hips/Torso/LeftArmPivot
+@onready var right_arm: Node3D = $VisualRoot/Hips/Torso/RightArmPivot
+@onready var standing_collision: CollisionShape3D = $StandingCollision
+@onready var crouching_collision: CollisionShape3D = $CrouchingCollision
+@onready var head_clearance_ray: RayCast3D = $HeadClearanceRay
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
+@onready var interaction_area: Area3D = $InteractionArea
+
+
+func _ready() -> void:
+	add_to_group("player")
+	_yaw = rotation.y
+	camera_pivot.top_level = true
+	camera_pivot.global_position = global_position + Vector3(0.0, stand_pivot_height, 0.0)
+	_apply_crouch_state(false)
+	capture_mouse()
+
+
+func capture_mouse() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func release_mouse() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _controls_enabled:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var sens: float = GameState.mouse_sensitivity
+		_yaw -= event.relative.x * sens
+		_pitch = clampf(_pitch - rad_to_deg(event.relative.y * sens), min_pitch_deg, max_pitch_deg)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not get_tree().paused:
+			capture_mouse()
+	elif event.is_action_pressed("interact") and not get_tree().paused:
+		if _current_interactable != null and _current_interactable.has_method("interact"):
+			_current_interactable.interact(self)
+
+
+func _physics_process(delta: float) -> void:
+	if not _controls_enabled:
+		velocity.x = lerpf(velocity.x, 0.0, 12.0 * delta)
+		velocity.z = lerpf(velocity.z, 0.0, 12.0 * delta)
+		move_and_slide()
+		_update_camera(delta)
+		return
+	# Gravity
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		# Jump
+		if Input.is_action_just_pressed("jump") and not is_crouching:
+			velocity.y = jump_velocity
+
+	# Crouch toggle/hold handling (press Ctrl/C to toggle for comfortable stealth)
+	if Input.is_action_just_pressed("crouch"):
+		if is_crouching:
+			if not head_clearance_ray.is_colliding():
+				_apply_crouch_state(false)
+		else:
+			_apply_crouch_state(true)
+
+	# Sprint (auto-stands if space/headroom allows)
+	is_sprinting = Input.is_action_pressed("sprint") and not is_crouching and is_on_floor()
+
+	# Movement input relative to camera yaw
+	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var cam_basis := Basis(Vector3.UP, _yaw)
+	var move_dir := (cam_basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
+
+	var target_speed := walk_speed
+	if is_crouching:
+		target_speed = crouch_speed
+	elif is_sprinting and input_vec.length() > 0.1:
+		target_speed = sprint_speed
+
+	if move_dir.length() > 0.01:
+		velocity.x = lerpf(velocity.x, move_dir.x * target_speed, acceleration * delta)
+		velocity.z = lerpf(velocity.z, move_dir.z * target_speed, acceleration * delta)
+		# Smoothly rotate visual mesh toward movement direction
+		var target_angle := atan2(move_dir.x, move_dir.z)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_angle, rotation_speed * delta)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, deceleration * delta)
+		velocity.z = lerpf(velocity.z, 0.0, deceleration * delta)
+
+	move_and_slide()
+	_process_noise_events(delta)
+	_animate_character(delta)
+	_update_camera(delta)
+	_update_interactables()
+	_update_stealth_indicator()
+
+
+func _update_camera(delta: float) -> void:
+	var target_height := crouch_pivot_height if is_crouching else stand_pivot_height
+	var target_pos := global_position + Vector3(0.0, target_height, 0.0)
+	camera_pivot.global_position = camera_pivot.global_position.lerp(target_pos, camera_follow_speed * delta)
+	camera_pivot.rotation = Vector3(deg_to_rad(_pitch), _yaw, 0.0)
+
+
+func _apply_crouch_state(crouching: bool) -> void:
+	is_crouching = crouching
+	standing_collision.disabled = crouching
+	crouching_collision.disabled = not crouching
+	var target_scale_y := 0.65 if crouching else 1.0
+	var tween := create_tween()
+	tween.tween_property(visual_root, "scale:y", target_scale_y, 0.14).set_trans(Tween.TRANS_SINE)
+	emit_signal("crouch_state_changed", is_crouching)
+
+
+func _update_interactables() -> void:
+	var closest: Node = null
+	var closest_dist := INF
+	for area in interaction_area.get_overlapping_areas():
+		if area.has_method("get_interaction_prompt") and area.has_method("can_interact"):
+			if area.can_interact():
+				var d := global_position.distance_squared_to(area.global_position)
+				if d < closest_dist:
+					closest_dist = d
+					closest = area
+
+	if closest != _current_interactable:
+		_current_interactable = closest
+		if _current_interactable != null:
+			GameState.set_interaction_prompt(_current_interactable.get_interaction_prompt(), true)
+		else:
+			GameState.set_interaction_prompt("", false)
+	elif _current_interactable != null:
+		GameState.set_interaction_prompt(_current_interactable.get_interaction_prompt(), true)
+
+
+func _update_stealth_indicator() -> void:
+	# Do not override active AI detection/alert states on the HUD
+	if GameState.detection_level > 10.0 or GameState.stealth_status == "DETECTED":
+		return
+	if is_in_cover_zone or is_crouching:
+		GameState.set_stealth("HIDDEN" if not is_sprinting else "CAUTION", 0.0)
+	elif is_sprinting and velocity.length() > 5.0:
+		GameState.set_stealth("CAUTION", 5.0)
+	else:
+		GameState.set_stealth("HIDDEN", 0.0)
+
+
+func _process_noise_events(delta: float) -> void:
+	var on_floor := is_on_floor()
+	if not _was_on_floor and on_floor:
+		# Jump landing noise burst
+		GameState.emit_noise(global_position, 9.0, 0.85, self)
+	_was_on_floor = on_floor
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if on_floor and horiz_speed > 0.6:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			if is_crouching:
+				GameState.emit_noise(global_position, 3.0, 0.25, self)
+				_footstep_timer = 0.62
+			elif is_sprinting:
+				GameState.emit_noise(global_position, 12.5, 1.0, self)
+				_footstep_timer = 0.28
+			else:
+				GameState.emit_noise(global_position, 6.5, 0.55, self)
+				_footstep_timer = 0.45
+	else:
+		_footstep_timer = 0.1
+
+
+func get_visibility_multiplier() -> float:
+	var mult := 1.0
+	if is_crouching:
+		mult *= 0.5
+	elif is_sprinting:
+		mult *= 1.35
+	if is_in_cover_zone:
+		mult *= 0.35
+	return mult
+
+
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
+
+
+func play_takedown_pose(target_pos: Vector3, duration: float) -> void:
+	var dir := target_pos - global_position
+	dir.y = 0.0
+	if dir.length_squared() > 0.01:
+		visual_root.rotation.y = atan2(dir.x, dir.z)
+	if right_arm != null and left_arm != null:
+		var tw := create_tween()
+		tw.tween_property(right_arm, "rotation_degrees:x", -75.0, duration * 0.4)
+		tw.parallel().tween_property(left_arm, "rotation_degrees:x", -60.0, duration * 0.4)
+		tw.tween_property(right_arm, "rotation_degrees:x", 0.0, duration * 0.6)
+		tw.parallel().tween_property(left_arm, "rotation_degrees:x", 0.0, duration * 0.6)
+
+
+func _animate_character(delta: float) -> void:
+	if left_leg == null or right_leg == null:
+		return
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if horiz_speed > 0.25 and is_on_floor():
+		_anim_time += delta * (7.0 + horiz_speed * 1.4)
+		var swing := sin(_anim_time) * clampf(horiz_speed / sprint_speed, 0.28, 1.0) * 0.65
+		left_leg.rotation.x = swing
+		right_leg.rotation.x = -swing
+		left_arm.rotation.x = -swing * 0.75
+		right_arm.rotation.x = swing * 0.75
+	else:
+		_anim_time += delta * 2.2
+		left_leg.rotation.x = lerpf(left_leg.rotation.x, 0.0, 10.0 * delta)
+		right_leg.rotation.x = lerpf(right_leg.rotation.x, 0.0, 10.0 * delta)
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, 0.0, 10.0 * delta)
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, 0.0, 10.0 * delta)
+		if hips_node != null:
+			hips_node.position.y = 0.88 + sin(_anim_time) * 0.012
+
+
+func set_in_cover(in_cover: bool) -> void:
+	is_in_cover_zone = in_cover

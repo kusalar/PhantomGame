@@ -1,0 +1,311 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_script"]
+[ext_resource type="Shader" path="res://shaders/cyberpunk_bg.gdshader" id="2_bg_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
+shader = ExtResource("2_bg_shader")
+shader_parameter/bg_color = Color(0.02, 0.03, 0.06, 1)
+shader_parameter/grid_color = Color(0, 0.88, 1, 1)
+shader_parameter/accent_color = Color(1, 0.16, 0.52, 1)
+shader_parameter/scroll_speed = 0.25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.05, 0.08, 0.14, 0.88)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.88, 1, 0.75)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0, 0.28, 0.38, 0.95)
+border_width_left = 5
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 1
+border_color = Color(0.35, 0.98, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+bg_color = Color(1, 0.16, 0.52, 0.45)
+border_width_left = 5
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 1
+border_color = Color(1, 0.3, 0.65, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+bg_color = Color(0.04, 0.05, 0.08, 0.5)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.3, 0.35, 0.4)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.05, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.88, 1, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_bg")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 48
+
+[node name="Layout" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Header" type="VBoxContainer" parent="MarginContainer/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Tagline" type="Label" parent="MarginContainer/Layout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.22, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+text = "YEAR 2091 // NEXUS INFRASTRUCTURE BREACH"
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_shadow_color = Color(1, 0.16, 0.52, 0.6)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 54
+text = "PHANTOM PROTOCOL"
+
+[node name="SubtitleLabel" type="Label" parent="MarginContainer/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "OPERATION: GHOST IN THE GRID  |  STEALTH INFILTRATION BUILD v0.1"
+
+[node name="Spacer" type="Control" parent="MarginContainer/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BodyRow" type="HBoxContainer" parent="MarginContainer/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="MenuButtons" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NewGameButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "NEW GAME"
+alignment = 0
+
+[node name="ContinueButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.5, 0.55, 0.6)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "CONTINUE"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "SETTINGS"
+alignment = 0
+
+[node name="ExitButton" type="Button" parent="MarginContainer/Layout/BodyRow/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "EXIT"
+alignment = 0
+
+[node name="SettingsPanel" type="PanelContainer" parent="MarginContainer/Layout/BodyRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/Layout/BodyRow/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SettingsTitle" type="Label" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "SYSTEM SETTINGS"
+
+[node name="SensRow" type="HBoxContainer" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Mouse Sensitivity"
+
+[node name="SensitivitySlider" type="HSlider" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 8.0
+step = 0.1
+value = 2.5
+
+[node name="SensitivityValueLabel" type="Label" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "2.5"
+horizontal_alignment = 2
+
+[node name="VolRow" type="HBoxContainer" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Master Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 85.0
+
+[node name="VolumeValueLabel" type="Label" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "85%"
+horizontal_alignment = 2
+
+[node name="FullscreenCheck" type="CheckButton" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen Display"
+
+[node name="CloseSettingsButton" type="Button" parent="MarginContainer/Layout/BodyRow/SettingsPanel/VBox"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "APPLY & CLOSE"
+
+[node name="Footer" type="HBoxContainer" parent="MarginContainer/Layout"]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/Layout/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.5, 0.72, 0.82, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "STATUS: STANDBY // COMPATIBILITY RENDERER ACTIVE (INTEL UHD OPTIMIZED)"
+
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/NewGameButton" to="." method="_on_new_game_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/MenuButtons/ExitButton" to="." method="_on_exit_pressed"]
+[connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/SensRow/SensitivitySlider" to="." method="_on_sensitivity_changed"]
+[connection signal="value_changed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/VolRow/VolumeSlider" to="." method="_on_volume_changed"]
+[connection signal="toggled" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/FullscreenCheck" to="." method="_on_fullscreen_toggled"]
+[connection signal="pressed" from="MarginContainer/Layout/BodyRow/SettingsPanel/VBox/CloseSettingsButton" to="." method="_on_close_settings_pressed"]

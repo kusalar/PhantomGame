@@ -1,0 +1,391 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(0.03, 0.05, 0.09, 0.78)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.88, 1, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+bg_color = Color(0.02, 0.08, 0.14, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.95, 1, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.1, 0.14, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill_cyan"]
+bg_color = Color(0, 0.88, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeftPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 470.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/TopLeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MissionLabel" type="Label" parent="Root/TopLeftPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.22, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "MISSION // GHOST IN THE GRID"
+
+[node name="ObjectiveLabel" type="Label" parent="Root/TopLeftPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Infiltrate the NEXUS Facility and steal the NEXUS Data Core."
+autowrap_mode = 2
+
+[node name="StatusMetaRow" type="HBoxContainer" parent="Root/TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AlarmLabel" type="Label" parent="Root/TopLeftPanel/VBox/StatusMetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "ALARM: NOMINAL"
+
+[node name="HackingLabel" type="Label" parent="Root/TopLeftPanel/VBox/StatusMetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "HACK: IDLE"
+
+[node name="TopRightPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -310.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 148.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/TopRightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="StealthLabel" type="Label" parent="Root/TopRightPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "STEALTH: HIDDEN"
+
+[node name="DetectionRow" type="HBoxContainer" parent="Root/TopRightPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Root/TopRightPanel/VBox/DetectionRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SUSPICION"
+
+[node name="DetectionBar" type="ProgressBar" parent="Root/TopRightPanel/VBox/DetectionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill_cyan")
+show_percentage = false
+
+[node name="EnemyStateLabel" type="Label" parent="Root/TopRightPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 13
+text = "AI STATE: PATROL"
+
+[node name="DirectionLabel" type="Label" parent="Root/TopRightPanel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.15, 1)
+theme_override_font_sizes/font_size = 12
+text = "THREAT DIR: --"
+
+[node name="DetectedBanner" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 24.0
+offset_right = 160.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.2, 0.32, 1)
+theme_override_font_sizes/font_size = 20
+text = "!! DETECTED — HOSTILE ALERT !!"
+horizontal_alignment = 1
+
+[node name="CameraWarningLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 60.0
+offset_right = 150.0
+offset_bottom = 86.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.15, 1)
+theme_override_font_sizes/font_size = 15
+text = "CAMERA SCAN: 0%"
+horizontal_alignment = 1
+
+[node name="BottomLeftPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -88.0
+offset_right = 310.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomLeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HealthHeader" type="HBoxContainer" parent="Root/BottomLeftPanel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/BottomLeftPanel/VBox/HealthHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "INTEGRITY"
+
+[node name="HealthValueLabel" type="Label" parent="Root/BottomLeftPanel/VBox/HealthHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "100 / 100"
+
+[node name="HealthBar" type="ProgressBar" parent="Root/BottomLeftPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill_cyan")
+value = 100.0
+show_percentage = false
+
+[node name="ControlsHint" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -42.0
+offset_right = -20.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.65, 0.8, 0.9, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "WASD Move | Shift Sprint | Ctrl/C Crouch | Space Jump | E Interact | Esc Pause"
+horizontal_alignment = 2
+
+[node name="InteractionPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -150.0
+offset_right = 210.0
+offset_bottom = -104.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="InteractionLabel" type="Label" parent="Root/InteractionPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "[E] BREACH TERMINAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MissionCompletePanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -165.0
+offset_right = 260.0
+offset_bottom = 165.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="VBox" type="VBoxContainer" parent="Root/MissionCompletePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/MissionCompletePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.96, 0.55, 1)
+theme_override_font_sizes/font_size = 24
+text = "MISSION COMPLETE"
+horizontal_alignment = 1
+
+[node name="ResultRankLabel" type="Label" parent="Root/MissionCompletePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "CLASSIFICATION: GHOST"
+horizontal_alignment = 1
+
+[node name="MissionStatsLabel" type="Label" parent="Root/MissionCompletePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Detection History: Undetected"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ReturnBtn" type="Button" parent="Root/MissionCompletePanel/VBox"]
+layout_mode = 2
+text = "RETURN TO MAIN MENU"
+
+[node name="PauseOverlay" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.72)
+
+[node name="PausePanel" type="PanelContainer" parent="Root/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -120.0
+offset_right = 170.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/PauseOverlay/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="Root/PauseOverlay/PausePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SYSTEM PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="Root/PauseOverlay/PausePanel/VBox"]
+layout_mode = 2
+text = "RESUME"
+
+[node name="MainMenuBtn" type="Button" parent="Root/PauseOverlay/PausePanel/VBox"]
+layout_mode = 2
+text = "MAIN MENU"
+
+[node name="ExitBtn" type="Button" parent="Root/PauseOverlay/PausePanel/VBox"]
+layout_mode = 2
+text = "EXIT GAME"
+
+[connection signal="pressed" from="Root/MissionCompletePanel/VBox/ReturnBtn" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="Root/PauseOverlay/PausePanel/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Root/PauseOverlay/PausePanel/VBox/MainMenuBtn" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="Root/PauseOverlay/PausePanel/VBox/ExitBtn" to="." method="_on_exit_pressed"]

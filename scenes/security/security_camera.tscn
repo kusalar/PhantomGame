@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/security/security_camera.gd" id="1_cam"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_mount"]
+albedo_color = Color(0.15, 0.17, 0.22, 1)
+metallic = 0.75
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_mount"]
+material = SubResource("Mat_mount")
+size = Vector3(0.22, 0.18, 0.28)
+
+[sub_resource type="BoxMesh" id="Mesh_head"]
+material = SubResource("Mat_mount")
+size = Vector3(0.24, 0.18, 0.38)
+
+[sub_resource type="SphereMesh" id="Mesh_lens"]
+radius = 0.06
+height = 0.12
+
+[node name="SecurityCamera" type="Node3D"]
+script = ExtResource("1_cam")
+
+[node name="MountBase" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_mount")
+
+[node name="HeadPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, -0.06, 0.05)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.14)
+mesh = SubResource("Mesh_head")
+
+[node name="LensLight" type="MeshInstance3D" parent="HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.34)
+mesh = SubResource("Mesh_lens")
